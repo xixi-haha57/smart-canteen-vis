@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "fixture-minimal",
+  "datasetVersion": "1.0.0",
+  "source": "fixture",
+  "label": "接口测试样例",
+  "seed": null,
+  "timeZone": "Asia/Shanghai",
+  "sampleIntervalSeconds": 60,
+  "startTime": "2026-01-01T11:00:00+08:00",
+  "endTime": "2026-01-01T11:01:00+08:00",
+  "generationStatus": "fixture",
+  "periods": [],
+  "availableTables": [
+    "canteens",
+    "students",
+    "contacts"
+  ]
+}

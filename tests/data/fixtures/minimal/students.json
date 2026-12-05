@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "fixture-minimal",
+  "datasetVersion": "1.0.0",
+  "kind": "students",
+  "origin": "observations",
+  "rows": []
+}

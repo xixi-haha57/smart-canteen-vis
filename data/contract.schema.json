@@ -1,0 +1,1404 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "positiveInteger": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "campusTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "\\+08:00$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "canteenId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "floorId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "periodId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grades": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "year1",
+              "year2",
+              "year3",
+              "year4"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "startIndex": {
+          "$ref": "#/definitions/count"
+        },
+        "endIndex": {
+          "$ref": "#/definitions/count"
+        }
+      },
+      "required": [
+        "canteenId",
+        "floorId",
+        "periodId",
+        "grades",
+        "startIndex",
+        "endIndex"
+      ],
+      "additionalProperties": false
+    },
+    "window": {
+      "type": "object",
+      "properties": {
+        "durationSeconds": {
+          "$ref": "#/definitions/positiveInteger"
+        },
+        "alignment": {
+          "enum": [
+            "centered",
+            "trailing"
+          ]
+        }
+      },
+      "required": [
+        "durationSeconds",
+        "alignment"
+      ],
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "$ref": "#/definitions/id"
+        },
+        "targetId": {
+          "$ref": "#/definitions/id"
+        }
+      },
+      "required": [
+        "sourceId",
+        "targetId"
+      ],
+      "additionalProperties": false
+    },
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "source": {
+          "enum": [
+            "synthetic",
+            "anonymous-statistics",
+            "fixture"
+          ]
+        },
+        "label": {
+          "$ref": "#/definitions/label"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeZone": {
+          "const": "Asia/Shanghai"
+        },
+        "sampleIntervalSeconds": {
+          "$ref": "#/definitions/positiveInteger"
+        },
+        "startTime": {
+          "$ref": "#/definitions/campusTimestamp"
+        },
+        "endTime": {
+          "$ref": "#/definitions/campusTimestamp"
+        },
+        "generationStatus": {
+          "enum": [
+            "fixture",
+            "generated",
+            "validated"
+          ]
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/id"
+              },
+              "label": {
+                "$ref": "#/definitions/label"
+              },
+              "startIndex": {
+                "$ref": "#/definitions/count"
+              },
+              "endIndex": {
+                "$ref": "#/definitions/count"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "startIndex",
+              "endIndex"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "availableTables": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "canteens",
+              "students",
+              "contacts",
+              "occupancy",
+              "queues",
+              "traffic",
+              "resolutions",
+              "barcodes",
+              "snapshots",
+              "recommendations",
+              "diningEvents"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "source",
+        "label",
+        "seed",
+        "timeZone",
+        "sampleIntervalSeconds",
+        "startTime",
+        "endTime",
+        "generationStatus",
+        "periods",
+        "availableTables"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.0.0"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "availableTables": {
+                "not": {
+                    "type": "array",
+                  "contains": {
+                    "const": "diningEvents"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.1.0"
+              },
+              "source": {
+                "const": "synthetic"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "seed": {
+                "$ref": "#/definitions/count"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "anonymous-statistics"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "seed": {
+                "type": "null"
+              },
+              "availableTables": {
+                "not": {
+                    "type": "array",
+                  "contains": {
+                    "const": "diningEvents"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "canteens": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "canteens"
+        },
+        "origin": {
+          "const": "observations"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/id"
+              },
+              "label": {
+                "$ref": "#/definitions/label"
+              },
+              "capacity": {
+                "$ref": "#/definitions/count"
+              },
+              "floors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/definitions/id"
+                    },
+                    "label": {
+                      "$ref": "#/definitions/label"
+                    },
+                    "capacity": {
+                      "$ref": "#/definitions/count"
+                    },
+                    "areas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "$ref": "#/definitions/id"
+                          },
+                          "label": {
+                            "$ref": "#/definitions/label"
+                          },
+                          "capacity": {
+                            "$ref": "#/definitions/count"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "capacity"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "windows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "$ref": "#/definitions/id"
+                          },
+                          "label": {
+                            "$ref": "#/definitions/label"
+                          },
+                          "serviceCapacityPerMinute": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "serviceCapacityPerMinute"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "capacity",
+                    "areas",
+                    "windows"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "capacity",
+              "floors"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "students": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "students"
+        },
+        "origin": {
+          "const": "observations"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/id"
+              },
+              "grade": {
+                "enum": [
+                  "year1",
+                  "year2",
+                  "year3",
+                  "year4"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "grade"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "contacts": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "contacts"
+        },
+        "origin": {
+          "const": "observations"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "$ref": "#/definitions/id"
+              },
+              "targetId": {
+                "$ref": "#/definitions/id"
+              },
+              "canteenId": {
+                "$ref": "#/definitions/id"
+              },
+              "floorId": {
+                "$ref": "#/definitions/id"
+              },
+              "timeIndex": {
+                "$ref": "#/definitions/count"
+              }
+            },
+            "required": [
+              "sourceId",
+              "targetId",
+              "canteenId",
+              "floorId",
+              "timeIndex"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "occupancy": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "occupancy"
+        },
+        "origin": {
+          "const": "observations"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "canteenId": {
+                "$ref": "#/definitions/id"
+              },
+              "floorId": {
+                "$ref": "#/definitions/id"
+              },
+              "timeIndex": {
+                "$ref": "#/definitions/count"
+              },
+              "areaId": {
+                "$ref": "#/definitions/id"
+              },
+              "presentCount": {
+                "$ref": "#/definitions/count"
+              },
+              "diningCount": {
+                "$ref": "#/definitions/count"
+              },
+              "occupiedSeats": {
+                "$ref": "#/definitions/count"
+              },
+              "seatOccupancyRate": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "canteenId",
+              "floorId",
+              "timeIndex",
+              "areaId",
+              "presentCount",
+              "diningCount",
+              "occupiedSeats"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.0.0"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "seatOccupancyRate": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "queues": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "queues"
+        },
+        "origin": {
+          "const": "observations"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "canteenId": {
+                "$ref": "#/definitions/id"
+              },
+              "floorId": {
+                "$ref": "#/definitions/id"
+              },
+              "timeIndex": {
+                "$ref": "#/definitions/count"
+              },
+              "windowId": {
+                "$ref": "#/definitions/id"
+              },
+              "queueCount": {
+                "$ref": "#/definitions/count"
+              },
+              "serviceCapacityPerMinute": {
+                "type": "number",
+                "minimum": 0
+              },
+              "estimatedWaitSeconds": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/count"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "canteenId",
+              "floorId",
+              "timeIndex",
+              "windowId",
+              "queueCount",
+              "serviceCapacityPerMinute",
+              "estimatedWaitSeconds"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "traffic": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "traffic"
+        },
+        "origin": {
+          "const": "observations"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "canteenId": {
+                "$ref": "#/definitions/id"
+              },
+              "floorId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "timeIndex": {
+                "$ref": "#/definitions/count"
+              },
+              "entries": {
+                "$ref": "#/definitions/count"
+              },
+              "exits": {
+                "$ref": "#/definitions/count"
+              },
+              "presentCount": {
+                "$ref": "#/definitions/count"
+              }
+            },
+            "required": [
+              "canteenId",
+              "floorId",
+              "timeIndex",
+              "entries",
+              "exits",
+              "presentCount"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.0.0"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "floorId": {
+                      "$ref": "#/definitions/id"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "resolutions": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "resolutions"
+        },
+        "origin": {
+          "const": "computed"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "$ref": "#/definitions/scope"
+              },
+              "algorithmVersion": {
+                "$ref": "#/definitions/version"
+              },
+              "alignment": {
+                "enum": [
+                  "centered",
+                  "trailing"
+                ]
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "durationSeconds": {
+                      "$ref": "#/definitions/positiveInteger"
+                    },
+                    "bottleneckDistance": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "normalizedScore": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "durationSeconds",
+                    "bottleneckDistance",
+                    "normalizedScore"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "recommendedDurationSeconds": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/positiveInteger"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "scope",
+              "algorithmVersion",
+              "alignment",
+              "candidates",
+              "recommendedDurationSeconds"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "barcodes": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "barcodes"
+        },
+        "origin": {
+          "const": "computed"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "$ref": "#/definitions/scope"
+              },
+              "window": {
+                "$ref": "#/definitions/window"
+              },
+              "algorithmVersion": {
+                "$ref": "#/definitions/version"
+              },
+              "intervalId": {
+                "$ref": "#/definitions/id"
+              },
+              "birthStep": {
+                "$ref": "#/definitions/count"
+              },
+              "deathStepExclusive": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/positiveInteger"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "samples": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "timeIndex": {
+                      "$ref": "#/definitions/count"
+                    },
+                    "components": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "componentId": {
+                            "$ref": "#/definitions/id"
+                          },
+                          "memberIds": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/definitions/id"
+                            },
+                            "uniqueItems": true
+                          }
+                        },
+                        "required": [
+                          "componentId",
+                          "memberIds"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "timeIndex",
+                    "components"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "timeIndex": {
+                      "$ref": "#/definitions/count"
+                    },
+                    "kind": {
+                      "enum": [
+                        "merge",
+                        "split"
+                      ]
+                    },
+                    "fromComponentIds": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/id"
+                      },
+                      "uniqueItems": true
+                    },
+                    "toComponentIds": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/id"
+                      },
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "timeIndex",
+                    "kind",
+                    "fromComponentIds",
+                    "toComponentIds"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "scope",
+              "window",
+              "algorithmVersion",
+              "intervalId",
+              "birthStep",
+              "deathStepExclusive",
+              "samples",
+              "events"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "snapshots": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "snapshots"
+        },
+        "origin": {
+          "const": "computed"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "$ref": "#/definitions/scope"
+              },
+              "window": {
+                "$ref": "#/definitions/window"
+              },
+              "algorithmVersion": {
+                "$ref": "#/definitions/version"
+              },
+              "timeIndex": {
+                "$ref": "#/definitions/count"
+              },
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/id"
+                },
+                "uniqueItems": true
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/edge"
+                }
+              },
+              "windowContactNodeCount": {
+                "$ref": "#/definitions/count"
+              }
+            },
+            "required": [
+              "scope",
+              "window",
+              "algorithmVersion",
+              "timeIndex",
+              "nodes",
+              "edges",
+              "windowContactNodeCount"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "recommendations": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "recommendations"
+        },
+        "origin": {
+          "const": "computed"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "canteenId": {
+                "$ref": "#/definitions/id"
+              },
+              "periodId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "generatedAt": {
+                "$ref": "#/definitions/campusTimestamp"
+              },
+              "targetStartTime": {
+                "$ref": "#/definitions/campusTimestamp"
+              },
+              "targetEndTime": {
+                "$ref": "#/definitions/campusTimestamp"
+              },
+              "methodVersion": {
+                "$ref": "#/definitions/version"
+              },
+              "basis": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "table": {
+                      "enum": [
+                        "traffic",
+                        "occupancy",
+                        "queues"
+                      ]
+                    },
+                    "timeIndex": {
+                      "$ref": "#/definitions/count"
+                    },
+                    "floorId": {
+                      "$ref": "#/definitions/id"
+                    }
+                  },
+                  "required": [
+                    "table",
+                    "timeIndex",
+                    "floorId"
+                  ],
+                  "additionalProperties": false
+                },
+                "uniqueItems": true
+              },
+              "message": {
+                "$ref": "#/definitions/label"
+              }
+            },
+            "required": [
+              "canteenId",
+              "periodId",
+              "generatedAt",
+              "targetStartTime",
+              "targetEndTime",
+              "methodVersion",
+              "basis",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "diningEvents": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": "1.1.0"
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "diningEvents"
+        },
+        "origin": {
+          "const": "observations"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "studentId": {
+                "$ref": "#/definitions/id"
+              },
+              "canteenId": {
+                "$ref": "#/definitions/id"
+              },
+              "floorId": {
+                "$ref": "#/definitions/id"
+              },
+              "timeIndex": {
+                "$ref": "#/definitions/count"
+              },
+              "order": {
+                "$ref": "#/definitions/count"
+              },
+              "event": {
+                "enum": [
+                  "initial",
+                  "enter",
+                  "choose-window",
+                  "start-queue",
+                  "start-service",
+                  "seek-seat",
+                  "start-dining",
+                  "end-dining",
+                  "move-floor",
+                  "exit"
+                ]
+              },
+              "windowId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "areaId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "initialState": {
+                "enum": [
+                  null,
+                  "present",
+                  "window-selected",
+                  "queuing",
+                  "serving",
+                  "searching",
+                  "dining",
+                  "finished"
+                ]
+              }
+            },
+            "required": [
+              "studentId",
+              "canteenId",
+              "floorId",
+              "timeIndex",
+              "order",
+              "event",
+              "windowId",
+              "areaId",
+              "initialState"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

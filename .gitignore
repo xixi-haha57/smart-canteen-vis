@@ -221,3 +221,38 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Frontend workspace
+node_modules/
+.npm-cache/
+.vite/
+playwright-report/
+test-results/
+.playwright/
+playwright/.cache/
+*.tsbuildinfo
+.env.*
+!.env.example
+
+# Local editors, credentials and review artifacts
+.idea/
+.vscode/
+.vs/
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+/tmp/
+/temp/
+/screenshots/
+
+# Local working data and published copies
+/data/raw/*
+!/data/raw/README.md
+/data/processed/*
+!/data/processed/README.md
+/data/results/*
+!/data/results/README.md
+/frontend/public/data/*
+!/frontend/public/data/README.md

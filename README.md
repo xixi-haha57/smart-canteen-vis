@@ -1,2 +1,80 @@
 # smart-canteen-vis
 基于 ZigzagNetVis 的校园智慧食堂时序网络可视化与智能决策系统
+
+「食序 Smart Canteen Vis」面向中央民族大学首届校园模拟提案大赛「幸福校园·品质提升」赛道。第一阶段提供 Vue 导航、统一数据接口及离线发布工具。
+
+## 前端
+
+需要 Node.js 22.12+ 或 24 LTS。Windows PowerShell 若拦截 `npm.ps1`，可把命令中的 `npm` 换成 `npm.cmd`。
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+打开 [人群分析](http://127.0.0.1:5173/#/analysis) 或 [首页](http://127.0.0.1:5173/#/)。可在人群分析页加载明确标注的接口测试样例。
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+浏览器测试自启构建预览并验证仓库子路径。也可使用已安装的 Chrome 或 Edge，分别设置 `CANTEEN_BROWSER_CHANNEL=chrome` 或 `msedge`。手动预览运行 `npm run preview`，访问 [子路径人群分析](http://127.0.0.1:4173/smart-canteen-vis/#/analysis)。未来 GitHub Pages 发布构建产物 `frontend/dist`。项目路径默认为 `/smart-canteen-vis/`，可在构建与预览时通过 `CANTEEN_BASE` 指定其他以斜杠起止的路径。
+
+锁文件使用 npm 官方 registry 的解析地址。请在另一台机器的独立副本中，从 `frontend/` 执行一次空缓存复装。Linux 或 macOS 示例如下。
+
+```sh
+verify_dir="$(mktemp -d)"
+touch "$verify_dir/user.npmrc" "$verify_dir/global.npmrc"
+npm ci --registry https://registry.npmjs.org/ --cache "$verify_dir/cache" \
+  --userconfig "$verify_dir/user.npmrc" --globalconfig "$verify_dir/global.npmrc"
+npm run typecheck
+npm test
+npm run build
+```
+
+Windows PowerShell 同样从 `frontend/` 运行。
+
+```powershell
+$verifyDir = Join-Path ([IO.Path]::GetTempPath()) ("canteen-npm-" + [guid]::NewGuid())
+New-Item -ItemType Directory $verifyDir | Out-Null
+New-Item -ItemType File "$verifyDir/user.npmrc", "$verifyDir/global.npmrc" | Out-Null
+npm.cmd ci --registry https://registry.npmjs.org/ --cache "$verifyDir/cache" --userconfig "$verifyDir/user.npmrc" --globalconfig "$verifyDir/global.npmrc"
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run build
+```
+
+若官方 registry 在所在网络不可达，可在同一命令中显式选择团队可访问的镜像，例如 `--registry https://mirrors.cloud.tencent.com/npm/`。该选项只作用于当前安装，`npm ci` 仍按锁定版本和完整性字段校验。使用镜像的结果请按实际下载源记录。 [Linux 构建检查](.github/workflows/frontend-build.yml)
+
+Windows 沙箱如在 Playwright 已输出各用例结果后仍等待退出，检查 4173 端口上的进程是否为本次预览子进程。验收也可用独立静态服务器挂载 `frontend/dist` 的仓库子路径，再通过仅调整预览启动方式的临时配置运行同一批用例。
+
+## Python
+
+在仓库根目录使用 Python 3.13。Windows 示例：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+在 Linux 或 macOS 使用 `.venv/bin/python`。将完整、已校验的离线导出放到独立目录后，运行 `python -m scripts.publish_data <导出目录>`，然后重新构建前端。发布数据和工作数据在本地管理。
+
+## 工作区
+
+| 目录 | 用途 |
+| --- | --- |
+| `algorithm/` | 数据校验及离线算法 |
+| `data/` | 共享 Schema、原始数据、预处理和计算结果 |
+| `frontend/` | 应用及静态资源 |
+| `tests/` | Python 测试和共用的最小 JSON 样例 |
+| `scripts/` | 发布工具 |
+| `docs/` | 项目与协作文档 |
+
+参阅 [数据契约](docs/DATA_CONTRACT.md)、[协作指南](docs/COLLABORATION_GUIDE.md)、[第一阶段开发报告](docs/STAGE_01_REPORT.md)和[修复与回归报告](docs/STAGE_01_FIX_REPORT.md)。

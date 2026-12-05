@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "fixture-minimal",
+  "datasetVersion": "1.0.0",
+  "kind": "canteens",
+  "origin": "observations",
+  "rows": [
+    {
+      "id": "fixture-canteen",
+      "label": "样例食堂",
+      "capacity": 0,
+      "floors": [
+        {
+          "id": "fixture-floor",
+          "label": "样例楼层",
+          "capacity": 0,
+          "areas": [],
+          "windows": []
+        }
+      ]
+    }
+  ]
+}
