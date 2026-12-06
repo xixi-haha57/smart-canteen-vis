@@ -23,7 +23,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-浏览器测试自启构建预览并验证仓库子路径。也可使用已安装的 Chrome 或 Edge，分别设置 `CANTEEN_BROWSER_CHANNEL=chrome` 或 `msedge`。手动预览运行 `npm run preview`，访问 [子路径人群分析](http://127.0.0.1:4173/smart-canteen-vis/#/analysis)。未来 GitHub Pages 发布构建产物 `frontend/dist`。项目路径默认为 `/smart-canteen-vis/`，可在构建与预览时通过 `CANTEEN_BASE` 指定其他以斜杠起止的路径。
+浏览器测试自启构建预览并验证仓库子路径。也可使用已安装的 Chrome 或 Edge，分别设置 `CANTEEN_BROWSER_CHANNEL=chrome` 或 `msedge`。手动预览运行 `npm run preview`，访问 [子路径人群分析](http://127.0.0.1:4173/smart-canteen-vis/#/analysis)。项目路径默认为 `/smart-canteen-vis/`，可在构建与预览时通过 `CANTEEN_BASE` 指定其他以斜杠起止的路径。
 
 锁文件使用 npm 官方 registry 的解析地址。请在另一台机器的独立副本中，从 `frontend/` 执行一次空缓存复装。Linux 或 macOS 示例如下。
 
@@ -111,7 +111,27 @@ npm.cmd run preview
 
 ## 双成员集成
 
-学生端首页、食堂探索和错峰就餐已接入同一套活动场景清单，并与三个人群分析页面共用导航。完整复现或部署前，按[成员交付指南](docs/MEMBER_HANDOVER.md)恢复 `Smart_Canteen_Vis_Survey_Data.zip` 内的活动数据，然后从 `frontend` 启动开发或生产构建。推荐功能演示单独标注，当前活动仿真仍未发布正式就餐建议。[集成验收与部署准备](docs/FINAL_INTEGRATION_REPORT.md)
+学生端首页、食堂探索和错峰就餐已接入同一套活动场景清单，并与三个人群分析页面共用导航。推荐功能演示单独标注，当前活动仿真仍未发布正式就餐建议。[集成验收与部署准备](docs/FINAL_INTEGRATION_REPORT.md)
+
+## GitHub Pages 部署
+
+部署工作流从 `deploy-data/Smart_Canteen_Vis_Survey_Data.zip` 恢复已验证的活动数据，并校验同目录下的 SHA-256。压缩包包含五种仿真场景、23 组算法结果、五种子实验和 80 份真实校园问卷的脱敏汇总。问卷原始材料存放在本地。远程构建使用已发布的算法结果。
+
+在干净的检出目录中使用 Python 3.11 或更新版本和 Node.js 24 执行以下命令。若恢复脚本发现目标目录有旧版本或不同内容，会报错并保留现有文件。可用另一份干净的检出目录完成预览。
+
+```sh
+python scripts/restore_deploy_data.py
+cd frontend
+npm ci
+npm run build
+npm run preview
+```
+
+打开 [本地 Pages 子路径](http://127.0.0.1:4173/smart-canteen-vis/)。构建输出位于 `frontend/dist`，Vue Router 使用 Hash 路由，可直接打开或刷新各页面。
+
+1. 在 GitHub 仓库的 **Settings → Pages → Build and deployment** 中，将 **Source** 设为 **GitHub Actions**。
+2. 将包含集成代码和部署文件的版本合并到 `main` 并推送。推送会自动触发 **Deploy Smart Canteen Vis to Pages**，也可在 **Actions** 中选择 `main` 后手动运行。
+3. 首次部署成功后，以 **github-pages** 环境显示的链接为准。当前仓库的预计公开入口为 [Smart Canteen Vis](https://xixi-haha57.github.io/smart-canteen-vis/)。
 
 ## 工作区
 
@@ -119,6 +139,7 @@ npm.cmd run preview
 | --- | --- |
 | `algorithm/` | 数据校验及离线算法 |
 | `data/` | 共享 Schema、原始数据、预处理和计算结果 |
+| `deploy-data/` | 正式部署压缩包及 SHA-256 |
 | `frontend/` | 应用及静态资源 |
 | `tests/` | Python 测试和共用的最小 JSON 样例 |
 | `scripts/` | 发布工具 |
