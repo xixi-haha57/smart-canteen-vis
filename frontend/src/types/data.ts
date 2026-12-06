@@ -1,5 +1,5 @@
 export type Grade = 'year1' | 'year2' | 'year3' | 'year4'
-export type DataSource = 'synthetic' | 'anonymous-statistics' | 'fixture'
+export type DataSource = 'synthetic' | 'survey-informed-synthetic' | 'anonymous-statistics' | 'fixture'
 export type Alignment = 'centered' | 'trailing'
 
 interface Identity {

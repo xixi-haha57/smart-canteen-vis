@@ -8,6 +8,7 @@ from math import ceil, dist
 from random import Random
 
 from .space import layout, nearby
+from .survey import SCENARIO
 
 SCENARIOS = {
     "normal_lunch": "正常午餐",
@@ -15,6 +16,8 @@ SCENARIOS = {
     "window_closure": "窗口临时关闭",
     "staggered_lunch": "错峰就餐",
 }
+BASE_SCENARIOS = tuple(SCENARIOS)
+SCENARIOS[SCENARIO] = "问卷引导仿真"
 
 
 @dataclass
@@ -36,6 +39,9 @@ class Student:
     queue_since: int = 0
     point: tuple = (0, 0)
     motion: tuple | None = None
+    budget: int | None = None
+    wait_tolerance: int | None = None
+    prefer_shorter_queue: bool = False
 
     def position(self, second):
         if self.motion is None:
@@ -76,6 +82,22 @@ def population(config, scenario):
     models = config["windowTypes"]
     release = config["release"]
     stagger = config["stagger"]
+    if scenario == SCENARIO:
+        profile = config["surveyProfile"]
+        for number in range(1, config["studentCount"] + 1):
+            grade = rng.choices(range(1, 4), weights=profile["gradeWeights"])[0]
+            start, stop = rng.choices(profile["arrivalBins"], weights=profile["arrivalWeights"])[0]
+            arrival = rng.randrange(start, stop)
+            delta = rng.choice(profile["participationOffsets"]) if rng.random() < profile["participationShare"] else 0
+            shifted = min(config["durationSeconds"], max(1, arrival + delta))
+            preference = rng.choices(models, weights=profile["windowWeights"])[0]["id"]
+            tolerance = rng.choices(profile["waitToleranceSeconds"], weights=profile["waitWeights"])[0]
+            yield Student(f"s{number:04}", f"year{grade}", 0, shifted, preference,
+                rng.randrange(config["areasPerCanteen"]), rng.randint(*config["diningSeconds"]),
+                rng.uniform(*config["walkingMetresPerSecond"]), 600 / tolerance, shifted - arrival,
+                Random(rng.getrandbits(64)), budget=rng.choices(profile["priceBudgets"], weights=profile["budgetWeights"])[0],
+                wait_tolerance=tolerance, prefer_shorter_queue=rng.random() < profile["reselectShare"])
+        return
     for number in range(1, config["studentCount"] + 1):
         grade = rng.randrange(4)
         ordinary = rng.gauss(config["gradePeaksSeconds"][grade], config["normalSpreadSeconds"])
@@ -101,6 +123,7 @@ class Simulation:
         self.horizon = config["durationSeconds"]
         self.step = config["intervalSeconds"]
         self.radius = config["contactMetres"]
+        self.survey_profile = config.get("surveyProfile") if scenario == SCENARIO else None
         self.students = list(population(config, scenario))
         self.layouts, seat_lists = zip(*(layout(i + 1, config) for i in range(config["canteenCount"])))
         self.free_seats = [{seat.id: seat for seat in seats} for seats in seat_lists]
@@ -166,13 +189,37 @@ class Simulation:
         if not options:
             self.schedule(time + 5, self.choose, student)
             return
-        window = min(options, key=lambda w: student.sensitivity * w.estimate() + w.mean_service
-                     + dist(student.point, w.model["queueEntry"]) / student.speed
-                     - 24 * (w.model["type"] == student.preference) - 12 * w.model["popularity"])
+        window = min(options, key=lambda w: self.window_score(student, w))
         self.event(time, student, "choose-window", "window-selected", window.model["id"])
         self.walk(time, student, window.model["queueEntry"], self.enqueue, window)
 
     def enqueue(self, time, student, window):
+        if not window.opened or len(window.queue) == len(window.model["queuePoints"]):
+            self.choose(time, student)
+            return
+        if self.survey_profile and student.prefer_shorter_queue and window.estimate() + window.mean_service > student.wait_tolerance:
+            alternatives = [w for w in self.windows[student.canteen].values() if w is not window and w.opened
+                            and len(w.queue) < len(w.model["queuePoints"])
+                            and w.estimate() + w.mean_service + 30 < window.estimate() + window.mean_service]
+            if alternatives:
+                alternate = min(alternatives, key=lambda w: self.window_score(student, w))
+                self.reroutes += 1
+                self.event(time, student, "choose-window", "window-selected", alternate.model["id"])
+                # Check capacity at arrival, but do not oscillate due to this behavior.
+                self.walk(time, student, alternate.model["queueEntry"], self.join_queue, alternate)
+                return
+        self.join_queue(time, student, window)
+
+    def window_score(self, student, window):
+        price_penalty = 0
+        if self.survey_profile:
+            price = self.survey_profile["assumedWindowPrices"][window.model["type"]]
+            price_penalty = max(0, price - student.budget) * 8
+        return (student.sensitivity * window.estimate() + window.mean_service
+                + dist(student.point, window.model["queueEntry"]) / student.speed
+                - 24 * (window.model["type"] == student.preference) - 12 * window.model["popularity"] + price_penalty)
+
+    def join_queue(self, time, student, window):
         if not window.opened or len(window.queue) == len(window.model["queuePoints"]):
             self.choose(time, student)
             return

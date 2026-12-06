@@ -13,7 +13,7 @@ const mode = computed(() => route.query.data === 'fixture' ? 'fixture' : 'publis
 const status = ref<'loading' | 'ready' | 'empty' | 'error'>('loading')
 const message = ref('正在读取数据清单…')
 const manifest = ref<Manifest>()
-const sourceLabels = { fixture: '接口测试样例', synthetic: '仿真数据', 'anonymous-statistics': '真实匿名统计' }
+const sourceLabels = { fixture: '接口测试样例', synthetic: '仿真数据', 'survey-informed-synthetic': '问卷引导仿真', 'anonymous-statistics': '真实匿名统计' }
 
 watch(mode, async (value, previousMode, onCleanup) => {
   const controller = new AbortController()

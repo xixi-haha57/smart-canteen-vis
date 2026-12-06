@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { usePlotSize } from '../../utils/plotSize'
 import type { ZigzagAnalysis, ZigzagResolutions } from '../../types/zigzag'
 import { campusClock, type trafficSeries } from '../../utils/zigzagWorkbench'
 
@@ -17,13 +18,17 @@ const emit = defineEmits<{ time: [time: number]; scale: [steps: number] }>()
 const frame = computed(() => props.traffic.find(row => row.timeIndex === props.time))
 const seatRate = computed(() => frame.value?.capacity ? `${(frame.value.occupied / frame.value.capacity * 100).toFixed(1)}%` : '—')
 const maxPeople = computed(() => Math.max(1, ...props.traffic.map(row => row.present)))
-const x0 = 45, x1 = 566, y0 = 146, y1 = 18
+const { element: trafficPlot, size: trafficSize } = usePlotSize<SVGSVGElement>()
+const { element: scorePlot, size: scoreSize } = usePlotSize<SVGSVGElement>()
+const x0 = 51, y0 = 156, y1 = 18
+const trafficRight = computed(() => trafficSize.value.width - 25)
+const scoreRight = computed(() => scoreSize.value.width - 29)
 const position = (value: number, max: number) => y0 - value / max * (y0 - y1)
-const frameX = (time: number) => x0 + (time - props.analysis.startIndex) / Math.max(1, props.analysis.endIndex - props.analysis.startIndex) * (x1 - x0)
+const frameX = (time: number) => x0 + (time - props.analysis.startIndex) / Math.max(1, props.analysis.endIndex - props.analysis.startIndex) * (trafficRight.value - x0)
 const label = (time: number) => campusClock(props.analysis, time)
 const timeTicks = computed(() => [0, 0.25, 0.5, 0.75, 1].map(r =>
   Math.round(props.analysis.startIndex + r * (props.analysis.endIndex - props.analysis.startIndex))))
-const pointX = (index: number) => x0 + index / Math.max(1, props.scores.points.length - 1) * (x1 - x0)
+const pointX = (index: number) => x0 + index / Math.max(1, props.scores.points.length - 1) * (scoreRight.value - x0)
 const maxDistance = computed(() => Math.max(1, ...props.scores.points.flatMap(p => [p.distanceSeconds, p.scoreSeconds])))
 const scoreHover = ref<number>()
 const score = computed(() => scoreHover.value === undefined ? undefined : props.scores.points[scoreHover.value])
@@ -39,10 +44,10 @@ const recommendations = computed(() => props.scores.recommendations.map(point =>
 })).filter(point => point.index >= 0))
 const scoreMinutes = (r: number) => `${Number((r * props.analysis.sampleIntervalSeconds / 60).toFixed(1))} 分`
 
-function fraction(event: MouseEvent | PointerEvent) {
+function fraction(event: MouseEvent | PointerEvent, right: number) {
   const svg = event.currentTarget as SVGSVGElement
   const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM()!.inverse())
-  return Math.max(0, Math.min(1, (point.x - x0) / (x1 - x0)))
+  return Math.max(0, Math.min(1, (point.x - x0) / (right - x0)))
 }
 </script>
 
@@ -56,14 +61,14 @@ function fraction(event: MouseEvent | PointerEvent) {
         <div><dt>座位占用率</dt><dd>{{ seatRate }}</dd></div>
       </dl>
       <div class="axis-legend"><span><i class="present" />在场</span><span><i class="queue" />排队</span><span>点选曲线跳转观察时刻</span></div>
-      <svg viewBox="0 0 580 174" role="img" aria-label="在场与排队人数趋势" class="context-chart"
-        @click="emit('time', Math.round(analysis.startIndex + fraction($event) * (analysis.endIndex - analysis.startIndex)))">
+      <svg ref="trafficPlot" :viewBox="`0 0 ${trafficSize.width} 190`" role="img" aria-label="在场与排队人数趋势" class="context-chart"
+        @click="emit('time', Math.round(analysis.startIndex + fraction($event, trafficRight) * (analysis.endIndex - analysis.startIndex)))">
         <g v-for="tick in [0, 0.5, 1]" :key="tick">
-          <line :x1="x0" :x2="x1" :y1="position(tick, 1)" :y2="position(tick, 1)" />
+          <line :x1="x0" :x2="trafficRight" :y1="position(tick, 1)" :y2="position(tick, 1)" />
           <text :x="x0 - 6" :y="position(tick, 1) + 4" text-anchor="end">{{ Math.round(tick * maxPeople) }}</text>
         </g>
-        <text x="8" y="10">人</text>
-        <text v-for="tick in timeTicks" :key="tick" :x="frameX(tick)" y="166" text-anchor="middle">{{ label(tick).slice(0, 5) }}</text>
+        <text x="8" y="14">人</text>
+        <text v-for="tick in timeTicks" :key="tick" :x="frameX(tick)" y="181" text-anchor="middle">{{ label(tick).slice(0, 5) }}</text>
         <path :d="peopleLine('present')" class="present-line" />
         <path :d="peopleLine('queue')" class="queue-line" />
         <line :x1="frameX(time)" :x2="frameX(time)" :y1="y1" :y2="y0" class="observation" />
@@ -74,15 +79,15 @@ function fraction(event: MouseEvent | PointerEvent) {
     <article v-if="professional" class="panel recommendation-panel">
       <header><h2>时间分辨率推荐曲线</h2><span>H₀ Zigzag Persistent Homology</span></header>
       <div class="axis-legend"><span><i class="raw" />原始瓶颈距离</span><span><i class="score" />归一化结构变化</span><span><i class="peak" />推荐峰值</span></div>
-      <svg viewBox="0 0 580 174" role="img" aria-label="原始瓶颈距离与归一化推荐曲线" class="context-chart"
-        @pointermove="scoreHover = Math.round(fraction($event) * (scores.points.length - 1))"
+      <svg ref="scorePlot" :viewBox="`0 0 ${scoreSize.width} 190`" role="img" aria-label="原始瓶颈距离与归一化推荐曲线" class="context-chart"
+        @pointermove="scoreHover = Math.round(fraction($event, scoreRight) * (scores.points.length - 1))"
         @pointerleave="scoreHover = undefined">
         <g v-for="tick in [0, 0.5, 1]" :key="tick">
-          <line :x1="x0" :x2="x1" :y1="position(tick, 1)" :y2="position(tick, 1)" />
+          <line :x1="x0" :x2="scoreRight" :y1="position(tick, 1)" :y2="position(tick, 1)" />
           <text :x="x0 - 6" :y="position(tick, 1) + 4" text-anchor="end">{{ Math.round(tick * maxDistance) }}</text>
         </g>
-        <text x="8" y="10">秒</text>
-        <text v-for="index in ticks" :key="index" :x="pointX(index)" y="166" text-anchor="middle">
+        <text x="8" y="14">秒</text>
+        <text v-for="index in ticks" :key="index" :x="pointX(index)" y="181" text-anchor="middle">
           {{ scores.points[index] ? scoreMinutes(scores.points[index].rightSteps) : '' }}
         </text>
         <path :d="scoreLine('distanceSeconds')" class="raw-line" />
@@ -108,18 +113,18 @@ function fraction(event: MouseEvent | PointerEvent) {
 .context-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr)); gap: .85rem; margin-block: .9rem; }
 .context-grid .panel { padding: .9rem 1rem; min-width: 0; }
 header, .axis-legend { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; }
-header span, .axis-legend, p { font-size: .78rem; }
+header span, .axis-legend, p { font-size: 16px; }
 .summary-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: .7rem 0; }
 .summary-metrics div { padding: .45rem .6rem; border-radius: 8px; background: #eef5eb; }
 .summary-metrics div:nth-child(2) { background: #fbf1e5; }
-dt { font-size: .76rem; } dd { font-size: clamp(1.15rem, 2vw, 1.75rem); font-weight: 750; margin: 0; font-variant-numeric: tabular-nums; }
-dd small { font-size: .72rem; font-weight: 500; }
+dt { font-size: 16px; } dd { font-size: clamp(1.15rem, 2vw, 1.75rem); font-weight: 750; margin: 0; font-variant-numeric: tabular-nums; }
+dd small { font-size: 16px; font-weight: 500; }
 .axis-legend { justify-content: flex-start; color: #506359; }
 .axis-legend i { display: inline-block; vertical-align: .12em; margin-right: .35rem; height: 3px; width: 14px; }
 .present, .score { background: #387b5d; } .queue, .raw, .peak { background: #a55027; } .peak { width: 7px !important; height: 7px !important; border-radius: 50%; }
-.context-chart { display: block; width: 100%; max-height: 200px; }
+.context-chart { display: block; width: 100%; height: 190px; }
 .traffic-panel svg, circle[role="button"] { cursor: pointer; }
-line { stroke: #dae5db; } text { fill: #52695d; font-size: 12px; }
+line { stroke: #dae5db; } text { fill: #52695d; font-size: 16px; }
 path { fill: none; stroke-width: 2; stroke-linejoin: round; } .present-line, .score-line { stroke: #387b5d; }
 .queue-line, .raw-line, .observation { stroke: #a55027; }
 .observation, .hover-line { stroke-dasharray: 3 2; } .hover-line { stroke: #29533e; pointer-events: none; }

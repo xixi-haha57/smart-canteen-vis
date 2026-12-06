@@ -256,3 +256,6 @@ playwright/.cache/
 !/data/results/README.md
 /frontend/public/data/*
 !/frontend/public/data/README.md
+!/frontend/public/data/survey/
+/frontend/public/data/survey/*
+!/frontend/public/data/survey/campus_dining_survey_summary.json

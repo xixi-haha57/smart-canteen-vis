@@ -73,6 +73,10 @@ const pairRows = computed(() => pairs.value?.pairs.map(pair => ({
 })) ?? [])
 const summary = computed(() => pairs.value?.summary[metric.value])
 const metricMean = (key: Metric) => pairs.value?.summary[key].difference.mean ?? 0
+const reduction = (key: Metric) => {
+  const baseline = pairs.value?.summary[key].classRelease.mean ?? 0
+  return baseline ? fmt(-100 * metricMean(key) / baseline) : '—'
+}
 const measuredStats = (row: { mean: number; sd: number | null }) =>
   `${fmt(measured(row.mean))} ± ${row.sd === null ? '—' : fmt(measured(row.sd))}`
 </script>
@@ -125,8 +129,10 @@ const measuredStats = (row: { mean: number; sd: number | null }) =>
 
       <article v-if="pairs && summary" class="panel" aria-labelledby="stagger-heading">
         <h3 id="stagger-heading">五组配对种子的错峰仿真</h3>
-        <p>平均峰值在场变化 {{ fmt(metricMean('peakPresent')) }} 人，进入服务前的平均排队变化
-          {{ fmt(metricMean('queueMeanSeconds')) }} 秒。差值统一用错峰减集中下课。</p>
+        <p>五组仿真中，平均峰值在场从 {{ fmt(pairs.summary.peakPresent.classRelease.mean) }} 人降至
+          {{ fmt(pairs.summary.peakPresent.staggered.mean) }} 人（下降 {{ reduction('peakPresent') }}%）。
+          平均排队从 {{ fmt(pairs.summary.queueMeanSeconds.classRelease.mean) }} 秒降至
+          {{ fmt(pairs.summary.queueMeanSeconds.staggered.mean) }} 秒（下降 {{ reduction('queueMeanSeconds') }}%）。</p>
         <label>查看指标<select v-model="metric">
           <option v-for="[key, label] in metrics" :key="key" :value="key">{{ label }}</option>
         </select></label>
@@ -161,15 +167,15 @@ const measuredStats = (row: { mean: number; sd: number | null }) =>
 .findings-heading h2 { font-size: 1.35rem; }
 .findings-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; align-items: start; }
 .findings-grid .panel { min-width: 0; padding: 1rem; }
-h3 { font-size: 1.12rem; margin: 0 0 .35rem; }
-p, label, details { font-size: .85rem; }
+h3 { font-size: 22px; margin: 0 0 .35rem; }
+p, label, details { font-size: 16px; }
 p { margin-bottom: .45rem; }
 label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-block: .35rem; }
-select { font: inherit; color: inherit; border: 1px solid #c9d8cb; background: #fffefa; border-radius: 6px; padding: .25rem .4rem; }
+select { min-height: 44px; font: inherit; color: inherit; border: 1px solid #c9d8cb; background: #fffefa; border-radius: 6px; padding: .25rem .4rem; }
 .summary-values { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .45rem; margin: .6rem 0; }
-.summary-values div { background: #eef4ea; border-radius: 6px; padding: .4rem .5rem; font-size: .79rem; }
+.summary-values div { background: #eef4ea; border-radius: 6px; padding: .4rem .5rem; font-size: 16px; }
 .summary-values dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 summary { cursor: pointer; color: #24513c; padding-block: .2rem; font-weight: 600; }
-a { font-size: .85rem; text-underline-offset: 3px; }
+a { font-size: 16px; text-underline-offset: 3px; }
 @media (max-width: 920px) { .findings-grid { grid-template-columns: minmax(0,1fr); } }
 </style>

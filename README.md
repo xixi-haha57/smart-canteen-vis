@@ -103,6 +103,12 @@ npm.cmd run preview
 
 人群工作台可切换预计算年级或时段，多尺度页可查看全局与分时段推荐。技术探索展示筛选、节点口径及五组错峰仿真结果。通过 `scripts.stage05` 生成并发布实验后重新构建网页。[生成命令与统计口径](docs/EXPERIMENT_DATA_GUIDE.md) · [第五阶段报告](docs/STAGE_05_REPORT.md)
 
+## 最终交付
+
+成员可用活动数据压缩包恢复网页，或依据命令在本机复现。接口示例、数据包、测试结论及 Pages 准备见[成员交付指南](docs/MEMBER_HANDOVER.md)与[最终报告](docs/STAGE_06_FINAL_REPORT.md)。
+
+技术探索开头展示 80 份校园问卷的脱敏汇总。人群工作台另提供独立的问卷引导仿真。数据来源、分母、模型假设和复现命令见[问卷数据指南](docs/SURVEY_DATA_GUIDE.md)。
+
 ## 工作区
 
 | 目录 | 用途 |

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowUpRight, Clock3, GitBranch, Network, ShieldCheck, Utensils } from '@lucide/vue'
 import Stage05Experiments from './Stage05Experiments.vue'
+import CampusSurvey from './CampusSurvey.vue'
 
 const dining = ['入场', '排队', '取餐', '找座', '就餐', '离场']
 const showExperiments = () => document.getElementById('experiments')?.scrollIntoView()
@@ -19,6 +20,7 @@ const pipeline = [
     <h1>技术探索</h1>
   </section>
   <div class="technology">
+    <CampusSurvey />
     <section class="technology-hero">
       <div>
         <p>集中下课时，人群在哪里形成、扩散和分开？食序用可复现的校园就餐仿真，把食堂内的接触关系组织成一张可随时间探索的网络。</p>
@@ -100,15 +102,15 @@ const pipeline = [
 .hero-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
 .hero-facts div { border-left: 1px solid #71a184; padding: .25rem .65rem; }
 .hero-facts strong { display: block; font-size: clamp(1.35rem, 3vw, 2.35rem); line-height: 1.25; white-space: nowrap; }
-.hero-facts span { color: #d6e6d9; font-size: .78rem; }
+.hero-facts span { color: #d6e6d9; font-size: 16px; }
 .pipeline ol { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; padding: 0; margin: .8rem 0 0; }
 .pipeline li { border-top: 3px solid #4d9773; background: #f2f6ed; padding: .65rem; border-radius: 6px; }
 .pipeline li:last-child { border-color: #d7a16a; }
-.pipeline h3 { font-size: .9rem; margin: 0 0 .3rem; }
-.pipeline p, .technology-grid p { font-size: .88rem; }
+.pipeline h3 { font-size: 16px; margin: 0 0 .3rem; }
+.pipeline p, .technology-grid p { font-size: 16px; }
 .pipeline .dining-flow { grid-template-columns: repeat(auto-fit,minmax(4rem,1fr)); gap: .35rem; }
-.dining-flow li { text-align: center; padding: .25rem; border: 1px solid #d9e1d7; border-radius: 5px; font-size: .82rem; font-weight: 650; }
-.technology-grid summary { cursor: pointer; font-size: .8rem; margin-top: .35rem; }
+.dining-flow li { text-align: center; padding: .25rem; border: 1px solid #d9e1d7; border-radius: 5px; font-size: 16px; font-weight: 650; }
+.technology-grid summary { cursor: pointer; font-size: 16px; margin-top: .35rem; }
 .technology-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
 .technology-grid .panel { padding: 1rem; }
 .technology-grid svg { color: #4d9773; margin-bottom: .25rem; }

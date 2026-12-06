@@ -46,12 +46,12 @@ const span = (r: number) => data.value ? `${(r * data.value.sampleIntervalSecond
 </template>
 
 <style scoped>
-.period-comparison > p { font-size: .88rem; margin-block: .4rem; }
+.period-comparison > p { font-size: 16px; margin-block: .4rem; }
 .phase-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 11.5rem),1fr)); gap: .55rem;
   list-style: none; padding: 0; margin: .65rem 0 0; }
 li { display: grid; align-content: start; gap: .15rem; padding: .6rem .75rem; border-radius: 8px;
-  border: 1px solid #dce5db; background: #f5f8f2; font-size: .79rem; }
+  border: 1px solid #dce5db; background: #f5f8f2; font-size: 16px; }
 small { color: #52695d; }
-button { justify-self: start; border: 1px solid #baccbe; background: #fffefa; color: #173e32; border-radius: 5px;
+button { min-height: 44px; justify-self: start; border: 1px solid #baccbe; background: #fffefa; color: #173e32; border-radius: 5px;
   padding: .2rem .45rem; cursor: pointer; font: inherit; }
 </style>

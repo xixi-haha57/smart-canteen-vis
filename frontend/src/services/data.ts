@@ -3,6 +3,8 @@ import addFormats from 'ajv-formats'
 import schema from '../../../data/contract.schema.json'
 import zigzagSchema from '../../../data/zigzag.schema.json'
 import experimentSchema from '../../../data/experiments.schema.json'
+import surveySchema from '../../../data/survey.schema.json'
+import type { CampusSurvey, SurveyItem } from '../types/survey'
 import type { DataTable, Manifest, ScenarioCatalog, ScenarioRelease, TableName } from '../types/data'
 import type { ZigzagAnalysis, ZigzagBarcodes, ZigzagEvents, ZigzagResolutions, ZigzagSnapshots } from '../types/zigzag'
 import { validateManifestTime } from '../utils/time'
@@ -14,6 +16,7 @@ addFormats(ajv)
 ajv.addSchema(schema, 'canteen')
 ajv.addSchema(zigzagSchema, 'zigzag')
 ajv.addSchema(experimentSchema, 'experiments')
+ajv.addSchema(surveySchema, 'survey')
 const fixtures = import.meta.glob<string>('../../../tests/data/fixtures/minimal/*.json', {
   eager: true, query: '?url&no-inline', import: 'default',
 })
@@ -29,7 +32,7 @@ export function dataUrl(path: string, base = import.meta.env.BASE_URL) {
 
 async function load<T>(
   url: string | undefined,
-  kind: 'manifest' | 'scenarioCatalog' | TableName | 'catalog' | keyof ZigzagTables | keyof Experiments,
+  kind: 'manifest' | 'scenarioCatalog' | TableName | 'catalog' | keyof ZigzagTables | keyof Experiments | 'survey',
   signal?: AbortSignal,
   schemaName = 'canteen',
 ): Promise<LoadResult<T>> {
@@ -49,6 +52,22 @@ async function load<T>(
   } catch (error) {
     return { status: 'error', message: error instanceof Error ? error.message : '读取数据失败' }
   }
+}
+
+export async function loadCampusSurvey(signal?: AbortSignal): Promise<LoadResult<CampusSurvey>> {
+  const result = await load<CampusSurvey>(dataUrl('survey/campus_dining_survey_summary.json'), 'survey', signal, 'survey')
+  if (result.status !== 'ready') return result
+  const { sample_size: n, questions, highlights } = result.data
+  const valid = (row: SurveyItem) => row.denominator <= n && row.count <= row.denominator &&
+    Math.floor((2000 * row.count + row.denominator) / (2 * row.denominator)) / 10 === row.percent
+  const checked = Object.values(questions).every(q => q.items.every(valid) &&
+    (q.type === 'applicable_sample' ? q.denominator == null : q.denominator === n &&
+    q.items.every(item => item.denominator === n)) &&
+    (q.type !== 'single_choice' || q.items.reduce((total, item) => total + item.count, 0) === n))
+  if (!checked || !Object.values(highlights).every(row => valid(row) && row.denominator === n)) {
+    return { status: 'error', message: '问卷聚合分母或比例不一致' }
+  }
+  return result
 }
 
 const fixtureUrl = (filename: string) => fixtures[`../../../tests/data/fixtures/minimal/${filename}.json`]

@@ -20,7 +20,7 @@ class Network:
 
         self.manifest = read("manifest")
         validate_document("manifest", self.manifest)
-        if self.manifest["source"] != "synthetic":
+        if self.manifest["source"] not in {"synthetic", "survey-informed-synthetic"}:
             raise ValueError("Only published synthetic campus data is supported")
         self.end = last_index(self.manifest)
         available = set(self.manifest["availableTables"])

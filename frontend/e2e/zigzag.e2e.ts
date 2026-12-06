@@ -153,7 +153,7 @@ test('links three real networks to the barcode, filters by grade and component, 
   if (info.project.name === 'desktop') {
     await canvas.scrollIntoViewIfNeeded()
     const box = (await canvas.boundingBox())!
-    await page.mouse.dblclick(box.x + 22 + (box.width - 44) * 180 / 540.5, box.y + 46)
+    await page.mouse.dblclick(box.x + 22 + (box.width - 44) * 180 / 540.5, box.y + 90)
     await expect(markers.nth(0)).toHaveAttribute('data-index', '170')
     await expect(markers.nth(1)).toHaveAttribute('data-index', '180')
     await expect(markers.nth(2)).toHaveAttribute('data-index', '190')
@@ -192,8 +192,11 @@ test('compares two real windows at one time, synchronizes zoom and links selecte
   const left = workbench.getByLabel('左侧分辨率'), right = workbench.getByLabel('右侧分辨率')
   const graphs = workbench.getByTestId('contact-network')
   const barcodes = workbench.getByRole('img', { name: '彩色条形码' })
-  await expect(left).toHaveValue('32')
-  await expect(right).toHaveValue('36')
+  await expect(left).toHaveValue('10')
+  await expect(right).toHaveValue('32')
+  await expect(time).toHaveValue(String(data.peak.timeIndex))
+  await left.selectOption('32')
+  await right.selectOption('36')
   await time.fill('275')
   for (const [i, r] of [32, 36].entries()) {
     const stats = await auditNetwork(graphs.nth(i), data, r, 275)

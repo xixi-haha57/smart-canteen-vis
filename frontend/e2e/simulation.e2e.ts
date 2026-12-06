@@ -18,7 +18,9 @@ test('switches the four published scenes, updates linked metrics and loads only 
   await page.goto('#/analysis')
   await expect(workbench.getByTestId('contact-network')).toHaveCount(3)
   await defaultPreview
-  await expect(scenarios.locator('option')).toHaveCount(4)
+  for (const name of ['class_release', 'normal_lunch', 'window_closure', 'staggered_lunch']) {
+    await expect(scenarios.locator(`option[value="${name}"]`)).toHaveCount(1)
+  }
   expect(heavy.every(url => url.includes('/class_release/'))).toBeTruthy()
   const canteens = workbench.getByRole('combobox', { name: '食堂', exact: true })
   await expect(canteens.locator('option')).toHaveCount(3)
@@ -53,7 +55,7 @@ test('rejects a mixed-version or empty preview and removes the previous scope', 
   const workbench = page.getByRole('region', { name: '人群演化工作台' })
   await page.goto('#/analysis')
   const scope = workbench.getByRole('combobox', { name: '场景', exact: true })
-  await expect(scope.locator('option')).toHaveCount(4)
+  await expect(scope.locator('option[value="class_release"]')).toHaveCount(1)
   await expect(page.getByTestId('linked-present')).toBeVisible()
   await page.route('**/normal_lunch/*/preview.json', async route => {
     const response = await route.fetch()

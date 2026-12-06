@@ -33,8 +33,8 @@ const hover = ref<{ x: number; y: number; time: number; barId: string; size: num
 const full = computed<TimeRange>(() => [props.analysis.startIndex, props.analysis.endIndex + 0.5])
 const layout = computed(() => packPaths(props.paths ?? [], props.analysis.startIndex, props.analysis.endIndex, props.centered))
 const inset = 22
-const top = 40
-const bottom = 42
+const top = 78
+const bottom = 53
 const plotWidth = () => Math.max(1, width.value - 2 * inset)
 const plotHeight = () => Math.max(1, height.value - top - bottom)
 const xAt = (index: number) => inset + (index - props.range[0]) / (props.range[1] - props.range[0]) * plotWidth()
@@ -75,10 +75,11 @@ function draw() {
   const ctx = el.getContext('2d')!
   ctx.scale(ratio, ratio)
   const axisY = height.value - bottom
-  ctx.font = '11px system-ui'
+  ctx.font = '16px system-ui'
+  ctx.textBaseline = 'middle'
   ctx.textAlign = 'center'
   const minutes = (props.range[1] - props.range[0]) * props.analysis.sampleIntervalSeconds / 60
-  const tickMinutes = [1, 2, 5, 10, 15, 20, 30, 60].find(v => v >= minutes / (width.value < 480 ? 4 : 7)) ?? 60
+  const tickMinutes = [1, 2, 5, 10, 15, 20, 30, 60].find(v => v >= minutes / Math.max(2, Math.floor(plotWidth() / 78))) ?? 60
   const tickSteps = Math.max(1, Math.round(tickMinutes * 60 / props.analysis.sampleIntervalSeconds))
   for (let tick = Math.ceil(props.range[0] / tickSteps) * tickSteps; tick <= props.range[1]; tick += tickSteps) {
     const x = xAt(tick)
@@ -89,8 +90,9 @@ function draw() {
     ctx.stroke()
     ctx.fillStyle = '#52695d'
     const label = campusClock(props.analysis, tick).slice(0, 5)
-    ctx.fillText(label, x, axisY + 18)
-    if (props.professional) ctx.fillText(`k=${tick}`, x, axisY + 32)
+    const center = Math.min(width.value - 25, Math.max(25, x))
+    ctx.fillText(label, center, axisY + 16)
+    if (props.professional) ctx.fillText(`k=${tick}`, Math.min(width.value - 31, Math.max(31, x)), axisY + 37)
   }
   ctx.strokeStyle = '#b8c7bc'
   ctx.beginPath()
@@ -259,8 +261,8 @@ function zoom(event: WheelEvent) {
       @dblclick="emit('recenter', timeAt(localX($event)))" />
     <button v-for="(time, slot) in times" v-show="width && visible(time)" :key="slot"
       class="time-marker" :class="{ active: active === slot }"
-      :style="{ left: `${xAt(time)}px`, '--marker': markerColors[times.length === 1 ? 1 : slot],
-        top: `${times.length === 1 ? 3 : slot * 12}px` }"
+      :style="{ left: `${Math.min(width - 62, Math.max(62, xAt(time)))}px`, '--marker': markerColors[times.length === 1 ? 1 : slot],
+        top: `${times.length === 1 ? 3 : slot * 25}px` }"
       type="button" :aria-label="`拖动时间标记 ${slot + 1}`" :data-index="time"
       @pointerdown="start($event, slot)" @pointermove="move" @pointerup="end"
       @keydown.left.prevent="emit('marker', slot, time - 1)" @keydown.right.prevent="emit('marker', slot, time + 1)"
@@ -279,9 +281,9 @@ function zoom(event: WheelEvent) {
 .barcode-plot { position: relative; min-width: 0; height: 100%; touch-action: none; }
 canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
 .time-marker { position: absolute; transform: translateX(-50%); cursor: ew-resize; touch-action: none; white-space: nowrap;
-  border: 1px solid var(--marker); background: #fffefa; color: var(--marker); border-radius: 4px; font-size: 10px;
-  padding: 1px 5px; font-variant-numeric: tabular-nums; z-index: 1; }
+  border: 1px solid var(--marker); background: #fffefa; color: var(--marker); border-radius: 4px; font-size: 15px;
+  line-height: 21px; padding: 0 5px; font-variant-numeric: tabular-nums; z-index: 1; }
 .time-marker.active { background: var(--marker); color: white; z-index: 2; }
 .band-tooltip { position: absolute; pointer-events: none; z-index: 3; padding: 5px 9px;
-  border-radius: 6px; color: white; background: #173e32ed; font-size: .75rem; white-space: nowrap; }
+  border-radius: 6px; color: white; background: #173e32ed; font-size: 14px; white-space: nowrap; }
 </style>

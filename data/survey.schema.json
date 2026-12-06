@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "item": {
+      "type": "object", "additionalProperties": false,
+      "required": ["label", "count", "denominator", "percent"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "count": { "type": "integer", "minimum": 0 },
+        "denominator": { "type": "integer", "minimum": 1 },
+        "percent": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "question": {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "enum": ["single_choice", "multiple_choice", "applicable_sample"] },
+        "denominator": { "type": ["integer", "null"], "minimum": 1 },
+        "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/item" } }
+      },
+      "if": { "properties": { "type": { "const": "applicable_sample" } } },
+      "then": { "properties": { "denominator": { "type": "null" } } },
+      "else": { "required": ["denominator"], "properties": { "denominator": { "type": "integer" } } }
+    },
+    "survey": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "dataset_id", "source_type", "source_label", "survey_date", "sample_size", "notes", "questions", "highlights"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" },
+        "dataset_id": { "type": "string", "pattern": "^campus_dining_survey_[0-9]{8}$" },
+        "source_type": { "const": "survey" },
+        "source_label": { "type": "string" },
+        "survey_date": { "type": "string", "format": "date" },
+        "sample_size": { "type": "integer", "minimum": 1 },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "questions": {
+          "type": "object",
+          "required": ["grade", "usual_locations", "dining_periods", "perceived_crowded_locations", "dining_problems",
+            "choice_factors", "window_preferences", "adjustment_intentions", "feature_demands", "crowding_frequency",
+            "acceptable_total_wait", "meal_spending", "crowding_response", "platform_intention", "wait_at_least_10_min"],
+          "additionalProperties": { "$ref": "#/definitions/question" }
+        },
+        "highlights": {
+          "type": "object",
+          "required": ["frequent_crowding", "willing_to_use", "at_least_one_wait_10_min",
+            "acceptable_total_wait_up_to_10_min", "switch_on_campus"],
+          "additionalProperties": { "$ref": "#/definitions/item" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,751 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "campus_dining_survey_20261204",
+  "source_type": "survey",
+  "source_label": "校园食堂就餐现状及智慧就餐服务需求调查（问卷自报）",
+  "survey_date": "2026-12-04",
+  "sample_size": 80,
+  "notes": [
+    "多选题比例以80份答卷为分母，各选项比例之和可超过100%。",
+    "比例统一使用四舍五入保留一位小数。",
+    "本数据仅为调查样本的自报结果，不代表实时监测或全校总体。",
+    "样本以大三为主；分析报告注明本校区未设置大四。",
+    "不包含原始答卷、IP、来源详情、精确提交时间或自由文本。",
+    "等待环节阈值和适用人数依据分析报告与原始选项编码核算。"
+  ],
+  "questions": {
+    "grade": {
+      "type": "single_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "大一",
+          "count": 2,
+          "denominator": 80,
+          "percent": 2.5
+        },
+        {
+          "label": "大二",
+          "count": 8,
+          "denominator": 80,
+          "percent": 10.0
+        },
+        {
+          "label": "大三",
+          "count": 70,
+          "denominator": 80,
+          "percent": 87.5
+        }
+      ]
+    },
+    "usual_locations": {
+      "type": "multiple_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "荟贤一楼",
+          "count": 42,
+          "denominator": 80,
+          "percent": 52.5
+        },
+        {
+          "label": "荟贤二楼",
+          "count": 39,
+          "denominator": 80,
+          "percent": 48.8
+        },
+        {
+          "label": "聚雅一楼",
+          "count": 35,
+          "denominator": 80,
+          "percent": 43.8
+        },
+        {
+          "label": "聚雅二楼",
+          "count": 39,
+          "denominator": 80,
+          "percent": 48.8
+        },
+        {
+          "label": "其他食堂或楼层",
+          "count": 3,
+          "denominator": 80,
+          "percent": 3.8
+        }
+      ]
+    },
+    "dining_periods": {
+      "type": "multiple_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "7:00-9:00",
+          "count": 13,
+          "denominator": 80,
+          "percent": 16.3
+        },
+        {
+          "label": "11:00以前",
+          "count": 9,
+          "denominator": 80,
+          "percent": 11.3
+        },
+        {
+          "label": "11:00—11:30",
+          "count": 28,
+          "denominator": 80,
+          "percent": 35.0
+        },
+        {
+          "label": "11:30—12:00",
+          "count": 43,
+          "denominator": 80,
+          "percent": 53.8
+        },
+        {
+          "label": "12:00—12:30",
+          "count": 30,
+          "denominator": 80,
+          "percent": 37.5
+        },
+        {
+          "label": "12:30—13:00",
+          "count": 20,
+          "denominator": 80,
+          "percent": 25.0
+        },
+        {
+          "label": "13:00以后",
+          "count": 6,
+          "denominator": 80,
+          "percent": 7.5
+        },
+        {
+          "label": "17:00以前",
+          "count": 7,
+          "denominator": 80,
+          "percent": 8.8
+        },
+        {
+          "label": "17:00—17:30",
+          "count": 15,
+          "denominator": 80,
+          "percent": 18.8
+        },
+        {
+          "label": "17:30—18:00",
+          "count": 34,
+          "denominator": 80,
+          "percent": 42.5
+        },
+        {
+          "label": "18:00—18:30",
+          "count": 34,
+          "denominator": 80,
+          "percent": 42.5
+        },
+        {
+          "label": "18:30—19:00",
+          "count": 12,
+          "denominator": 80,
+          "percent": 15.0
+        },
+        {
+          "label": "19:00以后",
+          "count": 2,
+          "denominator": 80,
+          "percent": 2.5
+        }
+      ]
+    },
+    "perceived_crowded_locations": {
+      "type": "multiple_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "荟贤一楼",
+          "count": 21,
+          "denominator": 80,
+          "percent": 26.3
+        },
+        {
+          "label": "荟贤二楼",
+          "count": 7,
+          "denominator": 80,
+          "percent": 8.8
+        },
+        {
+          "label": "聚雅一楼",
+          "count": 62,
+          "denominator": 80,
+          "percent": 77.5
+        },
+        {
+          "label": "聚雅二楼",
+          "count": 17,
+          "denominator": 80,
+          "percent": 21.3
+        },
+        {
+          "label": "没有明显差异",
+          "count": 11,
+          "denominator": 80,
+          "percent": 13.8
+        },
+        {
+          "label": "不清楚",
+          "count": 1,
+          "denominator": 80,
+          "percent": 1.3
+        }
+      ]
+    },
+    "dining_problems": {
+      "type": "multiple_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "高峰期人流过于集中",
+          "count": 50,
+          "denominator": 80,
+          "percent": 62.5
+        },
+        {
+          "label": "热门窗口排队时间过长",
+          "count": 49,
+          "denominator": 80,
+          "percent": 61.3
+        },
+        {
+          "label": "部分窗口出餐速度较慢",
+          "count": 41,
+          "denominator": 80,
+          "percent": 51.3
+        },
+        {
+          "label": "不同窗口之间人流分布不均",
+          "count": 33,
+          "denominator": 80,
+          "percent": 41.3
+        },
+        {
+          "label": "食堂座位不足",
+          "count": 43,
+          "denominator": 80,
+          "percent": 53.8
+        },
+        {
+          "label": "排队队伍占用通行区域",
+          "count": 35,
+          "denominator": 80,
+          "percent": 43.8
+        },
+        {
+          "label": "无法提前了解食堂拥挤情况",
+          "count": 28,
+          "denominator": 80,
+          "percent": 35.0
+        },
+        {
+          "label": "无法提前了解窗口营业及菜品供应情况",
+          "count": 29,
+          "denominator": 80,
+          "percent": 36.3
+        },
+        {
+          "label": "暂无明显问题",
+          "count": 0,
+          "denominator": 80,
+          "percent": 0.0
+        },
+        {
+          "label": "其他",
+          "count": 1,
+          "denominator": 80,
+          "percent": 1.3
+        }
+      ]
+    },
+    "choice_factors": {
+      "type": "multiple_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "菜品口味",
+          "count": 67,
+          "denominator": 80,
+          "percent": 83.8
+        },
+        {
+          "label": "食品价格",
+          "count": 52,
+          "denominator": 80,
+          "percent": 65.0
+        },
+        {
+          "label": "排队时间",
+          "count": 43,
+          "denominator": 80,
+          "percent": 53.8
+        },
+        {
+          "label": "出餐速度",
+          "count": 30,
+          "denominator": 80,
+          "percent": 37.5
+        },
+        {
+          "label": "食堂距离",
+          "count": 25,
+          "denominator": 80,
+          "percent": 31.3
+        },
+        {
+          "label": "菜品丰富程度",
+          "count": 29,
+          "denominator": 80,
+          "percent": 36.3
+        },
+        {
+          "label": "食品卫生",
+          "count": 29,
+          "denominator": 80,
+          "percent": 36.3
+        },
+        {
+          "label": "营养搭配",
+          "count": 16,
+          "denominator": 80,
+          "percent": 20.0
+        },
+        {
+          "label": "就餐环境及座位情况",
+          "count": 13,
+          "denominator": 80,
+          "percent": 16.3
+        }
+      ]
+    },
+    "window_preferences": {
+      "type": "multiple_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "自选菜、套餐类",
+          "count": 46,
+          "denominator": 80,
+          "percent": 57.5
+        },
+        {
+          "label": "粉面类",
+          "count": 28,
+          "denominator": 80,
+          "percent": 35.0
+        },
+        {
+          "label": "盖饭、炒饭类",
+          "count": 32,
+          "denominator": 80,
+          "percent": 40.0
+        },
+        {
+          "label": "麻辣烫、香锅类",
+          "count": 30,
+          "denominator": 80,
+          "percent": 37.5
+        },
+        {
+          "label": "地方特色美食类",
+          "count": 12,
+          "denominator": 80,
+          "percent": 15.0
+        },
+        {
+          "label": "快餐、小吃类",
+          "count": 16,
+          "denominator": 80,
+          "percent": 20.0
+        },
+        {
+          "label": "轻食、健康餐类",
+          "count": 19,
+          "denominator": 80,
+          "percent": 23.8
+        },
+        {
+          "label": "无固定偏好",
+          "count": 13,
+          "denominator": 80,
+          "percent": 16.3
+        },
+        {
+          "label": "其他",
+          "count": 0,
+          "denominator": 80,
+          "percent": 0.0
+        }
+      ]
+    },
+    "adjustment_intentions": {
+      "type": "multiple_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "提前或推迟就餐时间",
+          "count": 32,
+          "denominator": 80,
+          "percent": 40.0
+        },
+        {
+          "label": "更换排队人数较少的窗口",
+          "count": 43,
+          "denominator": 80,
+          "percent": 53.8
+        },
+        {
+          "label": "前往相对空闲的楼层",
+          "count": 34,
+          "denominator": 80,
+          "percent": 42.5
+        },
+        {
+          "label": "前往距离稍远但更加空闲的食堂",
+          "count": 13,
+          "denominator": 80,
+          "percent": 16.3
+        },
+        {
+          "label": "结合口味、价格和等待时间重新选择窗口",
+          "count": 37,
+          "denominator": 80,
+          "percent": 46.3
+        },
+        {
+          "label": "仍然按照原有习惯就餐",
+          "count": 8,
+          "denominator": 80,
+          "percent": 10.0
+        },
+        {
+          "label": "视具体情况而定",
+          "count": 13,
+          "denominator": 80,
+          "percent": 16.3
+        }
+      ]
+    },
+    "feature_demands": {
+      "type": "multiple_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "实时查看各食堂及楼层的拥挤程度",
+          "count": 41,
+          "denominator": 80,
+          "percent": 51.3
+        },
+        {
+          "label": "通过食堂平面图查看不同区域的人流分布",
+          "count": 36,
+          "denominator": 80,
+          "percent": 45.0
+        },
+        {
+          "label": "实时查看各窗口排队人数",
+          "count": 35,
+          "denominator": 80,
+          "percent": 43.8
+        },
+        {
+          "label": "预计排队等待时间",
+          "count": 51,
+          "denominator": 80,
+          "percent": 63.8
+        },
+        {
+          "label": "查看各窗口平均出餐速度",
+          "count": 25,
+          "denominator": 80,
+          "percent": 31.3
+        },
+        {
+          "label": "预测未来一段时间的人流变化",
+          "count": 15,
+          "denominator": 80,
+          "percent": 18.8
+        },
+        {
+          "label": "推荐最佳错峰就餐时间",
+          "count": 26,
+          "denominator": 80,
+          "percent": 32.5
+        },
+        {
+          "label": "查看食堂空闲座位情况",
+          "count": 27,
+          "denominator": 80,
+          "percent": 33.8
+        },
+        {
+          "label": "查看窗口菜品、价格及营业状态",
+          "count": 31,
+          "denominator": 80,
+          "percent": 38.8
+        },
+        {
+          "label": "查看热门窗口及菜品排行",
+          "count": 19,
+          "denominator": 80,
+          "percent": 23.8
+        },
+        {
+          "label": "根据个人口味及消费偏好推荐窗口",
+          "count": 15,
+          "denominator": 80,
+          "percent": 18.8
+        },
+        {
+          "label": "综合距离、排队时间和个人偏好推荐就餐方案",
+          "count": 11,
+          "denominator": 80,
+          "percent": 13.8
+        }
+      ]
+    },
+    "crowding_frequency": {
+      "type": "single_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "几乎每天",
+          "count": 21,
+          "denominator": 80,
+          "percent": 26.3
+        },
+        {
+          "label": "经常",
+          "count": 43,
+          "denominator": 80,
+          "percent": 53.8
+        },
+        {
+          "label": "偶尔",
+          "count": 16,
+          "denominator": 80,
+          "percent": 20.0
+        }
+      ]
+    },
+    "acceptable_total_wait": {
+      "type": "single_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "5分钟以内",
+          "count": 13,
+          "denominator": 80,
+          "percent": 16.3
+        },
+        {
+          "label": "5—10分钟",
+          "count": 40,
+          "denominator": 80,
+          "percent": 50.0
+        },
+        {
+          "label": "10—15分钟",
+          "count": 17,
+          "denominator": 80,
+          "percent": 21.3
+        },
+        {
+          "label": "15—20分钟",
+          "count": 9,
+          "denominator": 80,
+          "percent": 11.3
+        },
+        {
+          "label": "20分钟以上",
+          "count": 1,
+          "denominator": 80,
+          "percent": 1.3
+        }
+      ]
+    },
+    "meal_spending": {
+      "type": "single_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "8元以下",
+          "count": 8,
+          "denominator": 80,
+          "percent": 10.0
+        },
+        {
+          "label": "8—12元",
+          "count": 25,
+          "denominator": 80,
+          "percent": 31.3
+        },
+        {
+          "label": "12—16元",
+          "count": 33,
+          "denominator": 80,
+          "percent": 41.3
+        },
+        {
+          "label": "16—20元",
+          "count": 12,
+          "denominator": 80,
+          "percent": 15.0
+        },
+        {
+          "label": "20元及以上",
+          "count": 2,
+          "denominator": 80,
+          "percent": 2.5
+        }
+      ]
+    },
+    "crowding_response": {
+      "type": "single_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "继续在原窗口排队",
+          "count": 8,
+          "denominator": 80,
+          "percent": 10.0
+        },
+        {
+          "label": "更换同一楼层的其他窗口",
+          "count": 51,
+          "denominator": 80,
+          "percent": 63.8
+        },
+        {
+          "label": "前往同一食堂其他楼层",
+          "count": 9,
+          "denominator": 80,
+          "percent": 11.3
+        },
+        {
+          "label": "前往其他食堂",
+          "count": 3,
+          "denominator": 80,
+          "percent": 3.8
+        },
+        {
+          "label": "推迟就餐时间",
+          "count": 1,
+          "denominator": 80,
+          "percent": 1.3
+        },
+        {
+          "label": "选择外卖或校外就餐",
+          "count": 7,
+          "denominator": 80,
+          "percent": 8.8
+        },
+        {
+          "label": "其他",
+          "count": 1,
+          "denominator": 80,
+          "percent": 1.3
+        }
+      ]
+    },
+    "platform_intention": {
+      "type": "single_choice",
+      "denominator": 80,
+      "items": [
+        {
+          "label": "非常愿意",
+          "count": 26,
+          "denominator": 80,
+          "percent": 32.5
+        },
+        {
+          "label": "比较愿意",
+          "count": 22,
+          "denominator": 80,
+          "percent": 27.5
+        },
+        {
+          "label": "视实际功能而定",
+          "count": 28,
+          "denominator": 80,
+          "percent": 35.0
+        },
+        {
+          "label": "不太愿意",
+          "count": 2,
+          "denominator": 80,
+          "percent": 2.5
+        },
+        {
+          "label": "完全不愿意",
+          "count": 2,
+          "denominator": 80,
+          "percent": 2.5
+        }
+      ]
+    },
+    "wait_at_least_10_min": {
+      "type": "applicable_sample",
+      "items": [
+        {
+          "label": "排队至点餐或付款",
+          "count": 45,
+          "denominator": 80,
+          "percent": 56.3
+        },
+        {
+          "label": "点餐后等待取餐",
+          "count": 41,
+          "denominator": 79,
+          "percent": 51.9
+        },
+        {
+          "label": "寻找空闲座位",
+          "count": 15,
+          "denominator": 74,
+          "percent": 20.3
+        }
+      ]
+    }
+  },
+  "highlights": {
+    "frequent_crowding": {
+      "label": "经常或几乎每天遇到拥堵",
+      "count": 64,
+      "denominator": 80,
+      "percent": 80.0
+    },
+    "willing_to_use": {
+      "label": "非常愿意或比较愿意使用平台",
+      "count": 48,
+      "denominator": 80,
+      "percent": 60.0
+    },
+    "at_least_one_wait_10_min": {
+      "label": "至少一个等待环节达到10分钟及以上",
+      "count": 59,
+      "denominator": 80,
+      "percent": 73.8
+    },
+    "acceptable_total_wait_up_to_10_min": {
+      "label": "可接受从排队到取餐的最长等待不超过10分钟",
+      "count": 53,
+      "denominator": 80,
+      "percent": 66.3
+    },
+    "switch_on_campus": {
+      "label": "拥堵时选择校内其他窗口、楼层或食堂",
+      "count": 63,
+      "denominator": 80,
+      "percent": 78.8
+    }
+  }
+}

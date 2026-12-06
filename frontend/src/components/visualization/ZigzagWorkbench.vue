@@ -171,8 +171,10 @@ watch(analysis, async (value, _, cleanup) => {
     store.setCanteen(value.canteenId)
     const scales = data.barcodes.colored.filter(s => s.status === 'verified').map(s => s.steps)
     const recommendation = data.scores.recommendations.find(point => scales.includes(point.rightSteps))?.rightSteps
-    const left = (!props.comparison ? recommendation : undefined) ?? (scales.includes(32) ? 32 : scales[0] ?? selectable.value[0])
-    const right = scales.includes(36) ? 36 : scales.find(r => r !== left) ??
+    const demo = props.comparison && !filter.value && value.datasetId === 'class_release' &&
+      value.canteenId === 'sim-c1' && value.nodeMode === 'paper' && scales.includes(10) && scales.includes(32)
+    const left = demo ? 10 : (!props.comparison ? recommendation : undefined) ?? (scales.includes(32) ? 32 : scales[0] ?? selectable.value[0])
+    const right = demo ? 32 : scales.includes(36) ? 36 : scales.find(r => r !== left) ??
       selectable.value.find(r => r !== left && r > 0) ?? left
     steps.value = [left, right]
     reset()
@@ -417,6 +419,7 @@ const input = (event: Event) => (event.target as HTMLInputElement).value
         <button v-if="selection || selectedGrades.length" type="button" class="tool" @click="clearSelection">清除选择</button>
         <button v-if="selection?.node" type="button" class="tool" @click="pickComponent">选中所在分量</button>
       </div>
+      <div class="workbench-disclosures">
       <details class="scope-filter">
         <summary>数据预筛选 <span v-if="filter">· {{ filterLabel(filter) }}</span></summary>
         <div class="toolbar filter-content">
@@ -435,6 +438,15 @@ const input = (event: Event) => (event.target as HTMLInputElement).value
           <p v-else>筛选会载入重新计算的网络和持续条形码。年级高亮仅改变显示。</p>
         </div>
       </details>
+      <details class="scope-filter">
+        <summary>使用帮助</summary>
+        <div class="filter-content">
+          <p>先选择场景、食堂和观察跨度。条带越长，结构持续越久；越厚，成员越多；颜色代表年级。</p>
+          <p>拖动时间标记查看对应网络，点击条带或节点可联动高亮。多尺度页可在同一时刻对比两种观察跨度。</p>
+          <p>年级高亮只改变显示。数据预筛选会载入针对所选范围重新计算的结果。观察尺度表示用多长的时间窗口看接触关系，与何时去食堂是两个问题。</p>
+        </div>
+      </details>
+      </div>
     </header>
 
     <DataStatus v-if="status !== 'ready'" class="workbench-status" :status="status" :message="message" />
@@ -544,10 +556,12 @@ const input = (event: Event) => (event.target as HTMLInputElement).value
         </aside>
       </div>
       <div class="workbench-footnote">
-        <span>仿真数据 {{ analysis.datasetVersion }} · ZigzagNetVis {{ analysis.algorithmVersion }} · {{ analysis.sampleIntervalSeconds }} 秒基础采样</span>
+        <span>{{ result?.source === 'survey-informed-synthetic' ? '问卷引导仿真 · 合成学生与设施' : '仿真数据' }}
+          {{ analysis.datasetVersion }} · ZigzagNetVis {{ analysis.algorithmVersion }} · {{ analysis.sampleIntervalSeconds }} 秒基础采样</span>
         <span v-if="selection" role="status" data-testid="selection">已选 {{ selection.node ?? selection.bar ?? '节点' }} · {{ selection.memberIds.size }} 人</span>
         <span v-else>校园时间 · UTC+08:00</span>
       </div>
+      <p v-if="comparison" class="comparison-guide">观察跨度越长，越多不同时刻的接触会累计在同一张图中。比较两侧的节点和分量，可以观察原本分开的人群是否因这些联系连在一起。</p>
     </template>
   </section>
   <WorkbenchContext v-if="status === 'ready' && result" :analysis="result.analysis" :traffic="result.traffic"

@@ -8,6 +8,7 @@ from time import perf_counter
 from math import ceil, isfinite
 
 from .engine import SCENARIOS, Simulation
+from .survey import SCENARIO
 
 GENERATOR_VERSION = "1.0.0"
 KINDS = ("canteens", "students", "diningEvents", "traffic", "queues", "occupancy",
@@ -109,7 +110,8 @@ def generate(config, scenario, version):
     identity = {"schemaVersion": "1.2.0", "datasetId": scenario, "datasetVersion": version}
     parameters = json.dumps(config, sort_keys=True, separators=(",", ":"), allow_nan=False)
     manifest = {
-        **identity, "source": "synthetic", "label": SCENARIOS[scenario], "seed": config["seed"],
+        **identity, "source": "survey-informed-synthetic" if scenario == SCENARIO else "synthetic",
+        "label": SCENARIOS[scenario], "seed": config["seed"],
         "generationStatus": "generated", "timeZone": "Asia/Shanghai", "startTime": start.isoformat(),
         "endTime": (start + timedelta(seconds=config["durationSeconds"])).isoformat(),
         "sampleIntervalSeconds": config["intervalSeconds"],

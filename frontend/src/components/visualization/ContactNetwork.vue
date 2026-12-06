@@ -2,6 +2,7 @@
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY,
   type SimulationLinkDatum, type SimulationNodeDatum } from 'd3'
 import { computed } from 'vue'
+import { usePlotSize } from '../../utils/plotSize'
 import { gradeColors, gradeLabels, grades, type GraphNode, type WindowGraph } from '../../utils/zigzagWorkbench'
 
 export interface NetworkCamera { x: number; y: number; scale: number }
@@ -14,7 +15,7 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [node: GraphNode]; camera: [camera: NetworkCamera] }>()
 type Point = GraphNode & SimulationNodeDatum
 interface Link extends SimulationLinkDatum<Point> { source: Point; target: Point }
-const extent = { x: 520, y: 360 }
+const { element, size } = usePlotSize<SVGSVGElement>(340, 160)
 const laidOut = computed(() => {
   const nodes: Point[] = props.graph.nodes.map(node => ({ ...node })).sort((a, b) => a.id.localeCompare(b.id))
   const byId = new Map(nodes.map(node => [node.id, node]))
@@ -36,24 +37,37 @@ const laidOut = computed(() => {
   const ys = nodes.map(node => node.y!)
   const left = Math.min(...xs), right = Math.max(...xs)
   const top = Math.min(...ys), bottom = Math.max(...ys)
-  const scale = Math.min(5, (extent.x - 58) / Math.max(1, right - left), (extent.y - 38) / Math.max(1, bottom - top))
-  for (const node of nodes) {
-    node.x = (node.x! - (left + right) / 2) * scale + extent.x / 2
-    node.y = (node.y! - (top + bottom) / 2) * scale + extent.y / 2
-  }
-  return { nodes, links }
+  return { nodes, links, left, right, top, bottom }
+})
+const fitted = computed(() => {
+  const layout = laidOut.value
+  if (layout.left === undefined) return layout
+  const { left, right, top, bottom } = layout
+  const { width, height } = size.value
+  const sx = Math.max(1, width - 24) / Math.max(1, right - left)
+  const sy = Math.max(1, height - 20) / Math.max(1, bottom - top)
+  const scaleX = Math.min(sx, sy * 1.7, 5)
+  const scaleY = Math.min(sy, sx * 1.7, 5)
+  const nodes = layout.nodes.map(node => ({
+    ...node,
+    x: (node.x! - (left + right) / 2) * scaleX + width / 2,
+    y: (node.y! - (top + bottom) / 2) * scaleY + height / 2,
+  }))
+  const byId = new Map(nodes.map(node => [node.id, node]))
+  return { nodes, links: layout.links.map(({ source, target }) => ({ source: byId.get(source.id)!, target: byId.get(target.id)! })) }
 })
 const viewBox = computed(() => {
   const { x, y, scale } = props.camera
-  const w = extent.x / scale
-  const h = extent.y / scale
-  return `${x + (extent.x - w) / 2} ${y + (extent.y - h) / 2} ${w} ${h}`
+  const { width, height } = size.value
+  const w = width / scale
+  const h = height / scale
+  return `${x * width + (width - w) / 2} ${y * height + (height - h) / 2} ${w} ${h}`
 })
 const segment = ({ source, target }: Link) =>
   `M${source.x!.toFixed(2)} ${source.y!.toFixed(2)}L${target.x!.toFixed(2)} ${target.y!.toFixed(2)}`
 const edgePaths = computed(() => {
   const regular: string[] = [], emphasized: string[] = []
-  for (const link of laidOut.value.links) {
+  for (const link of fitted.value.links) {
     if (props.dim && props.highlighted.has(link.source.id) && props.highlighted.has(link.target.id)) emphasized.push(segment(link))
     else regular.push(segment(link))
   }
@@ -73,8 +87,8 @@ function move(event: PointerEvent) {
   if (!gesture.moved) svg.setPointerCapture(event.pointerId)
   gesture.moved = true
   const bounds = svg.getBoundingClientRect()
-  const ratio = Math.max(extent.x / bounds.width, extent.y / bounds.height) / gesture.camera.scale
-  emit('camera', { ...gesture.camera, x: gesture.camera.x - dx * ratio, y: gesture.camera.y - dy * ratio })
+  const scale = gesture.camera.scale
+  emit('camera', { scale, x: gesture.camera.x - dx / (bounds.width * scale), y: gesture.camera.y - dy / (bounds.height * scale) })
 }
 function zoom(event: WheelEvent) {
   emit('camera', { ...props.camera, scale: Math.max(1, Math.min(8, props.camera.scale * Math.exp(-event.deltaY * 0.0015))) })
@@ -83,18 +97,18 @@ function zoom(event: WheelEvent) {
 
 <template>
   <div class="network-plot">
-    <svg :viewBox="viewBox" role="group" aria-label="节点连线图" data-testid="contact-network"
+    <svg ref="element" :viewBox="viewBox" role="group" aria-label="节点连线图" data-testid="contact-network"
       :data-nodes="graph.nodes.length" :data-edges="graph.edges.length" :data-edge-ids="edgeIds" :data-highlighted="highlighted.size"
       @wheel.prevent="zoom" @pointerdown="start" @pointermove="move" @pointerleave="gesture = undefined"
       @pointercancel="gesture = undefined" @pointerup="gesture = undefined"
       @dblclick="emit('camera', { x: 0, y: 0, scale: 1 })">
-      <g fill="none" stroke="#526c60" stroke-width="0.75" aria-hidden="true">
-        <path :d="edgePaths.regular" :opacity="dim ? 0.055 : 0.28" />
-        <path v-if="edgePaths.emphasized" :d="edgePaths.emphasized" opacity="0.52" />
+      <g fill="none" stroke="#435e52" stroke-width="0.8" aria-hidden="true">
+        <path :d="edgePaths.regular" :opacity="dim ? 0.07 : 0.36" vector-effect="non-scaling-stroke" />
+        <path v-if="edgePaths.emphasized" :d="edgePaths.emphasized" opacity="0.65" vector-effect="non-scaling-stroke" />
       </g>
-      <circle v-for="node in laidOut.nodes" :key="node.id" :cx="node.x" :cy="node.y"
-        :r="highlighted.has(node.id) ? 5.4 : 4.2"
-        :fill="gradeColors[grades.indexOf(node.grade)]" stroke="#fff" stroke-width="0.8"
+      <circle v-for="node in fitted.nodes" :key="node.id" :cx="node.x" :cy="node.y"
+        :r="(highlighted.has(node.id) ? 5 : 3.6) / Math.sqrt(camera.scale)"
+        :fill="gradeColors[grades.indexOf(node.grade)]" stroke="#314b40" stroke-width="0.65" vector-effect="non-scaling-stroke"
         :opacity="!dim || highlighted.has(node.id) ? 1 : 0.17"
         :data-node="node.id" :data-grade="node.grade" :data-bar="node.barId"
         :data-selected="highlighted.has(node.id)" tabindex="0" role="button" :aria-label="node.id"

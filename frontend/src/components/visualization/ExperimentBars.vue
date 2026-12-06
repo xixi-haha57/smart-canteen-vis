@@ -30,10 +30,10 @@ const number = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 
 <style scoped>
 figure { margin: .5rem 0 .8rem; }
-figcaption { font-weight: 650; font-size: .9rem; margin-bottom: .3rem; }
+figcaption { font-weight: 650; font-size: 16px; margin-bottom: .3rem; }
 small { color: #52695d; font-weight: 400; }
 .range-row { display: grid; grid-template-columns: minmax(4.25rem, 22%) minmax(0, 1fr);
-  align-items: center; gap: 0 .65rem; padding-block: .24rem; font-size: .79rem; }
+  align-items: center; gap: 0 .65rem; padding-block: .24rem; font-size: 16px; }
 .series { display: grid; gap: .18rem; }
 .series-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(3.8rem, auto); align-items: center; gap: .45rem; }
 .series-row b { text-align: end; font-variant-numeric: tabular-nums; }

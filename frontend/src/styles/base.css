@@ -50,6 +50,10 @@ a { color: inherit; }
 .nav { display: flex; flex-wrap: wrap; gap: var(--nav-gap); }
 .nav a, .button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--nav-radius); padding: .45rem .85rem; text-decoration: none; }
 .nav a { font-size: .9375rem; font-weight: 600; white-space: nowrap; }
+.header-inner.shell--wide .brand strong { font-size: 28px; }
+.header-inner.shell--wide .brand small { font-size: 14px; }
+.header-inner.shell--wide .nav a { font-size: 20px; }
+.shell--wide .subnav a { font-size: 19px; }
 .nav a:hover { background: var(--nav-hover); }
 .nav a.router-link-exact-active, .nav a.section-active { background: var(--selected); text-decoration: underline; text-underline-offset: .22em; }
 .subnav { border-bottom: 1px solid var(--line); padding-block-end: .375rem; }
@@ -57,8 +61,8 @@ a { color: inherit; }
 .main-content.shell--wide { padding-block-start: var(--space-1); }
 .page-heading { margin-block: var(--space-4) var(--space-3); }
 .shell--wide .page-heading { margin-block: .625rem .75rem; }
-.shell--wide .page-heading h1 { font-size: clamp(1.9rem, 3vw, 2.65rem); }
-.shell--wide .page-heading p { margin-block-start: .25rem; }
+.shell--wide .page-heading h1 { font-size: 40px; }
+.shell--wide .page-heading p { margin-block-start: .25rem; font-size: 18px; }
 h1, h2, p { margin: 0; }
 h1 { font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.15; letter-spacing: -.04em; }
 h2 { font-size: 1.15rem; }

@@ -5,7 +5,7 @@ from math import dist
 import pytest
 
 from algorithm.contract import read_json, validate_dataset
-from algorithm.simulation.engine import SCENARIOS, Window
+from algorithm.simulation.engine import BASE_SCENARIOS, Window
 from algorithm.simulation.export import generate
 from algorithm.simulation.space import nearby
 from scripts.publish_data import write_json
@@ -26,10 +26,10 @@ def config():
 
 @pytest.fixture(scope="module")
 def runs(config):
-    return {name: generate(config, name, "1.0.0") for name in SCENARIOS}
+    return {name: generate(config, name, "1.0.0") for name in BASE_SCENARIOS}
 
 
-@pytest.mark.parametrize("name", SCENARIOS)
+@pytest.mark.parametrize("name", BASE_SCENARIOS)
 def test_all_scenarios_validate(name, runs):
     manifest, tables, summary = runs[name]
     validate_dataset(manifest, tables)

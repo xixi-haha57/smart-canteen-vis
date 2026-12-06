@@ -11,6 +11,7 @@ export default defineConfig({
     ...(process.env.CANTEEN_SIMULATION_E2E ? ['**/simulation.e2e.ts'] : []),
     ...(process.env.CANTEEN_ZIGZAG_E2E ? ['**/zigzag.e2e.ts'] : []),
     ...(process.env.CANTEEN_STAGE05_E2E ? ['**/experiments.e2e.ts'] : []),
+    ...(process.env.CANTEEN_SURVEY_E2E ? ['**/survey.e2e.ts'] : []),
   ],
   use: { baseURL, channel },
   projects: [

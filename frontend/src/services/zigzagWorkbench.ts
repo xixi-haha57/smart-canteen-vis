@@ -64,6 +64,7 @@ async function fetchWorkbench(analysis: ZigzagAnalysis, release: ScenarioRelease
   ])
   return {
     analysis,
+    source: manifest.source,
     barcodes: requireData(barcodes, '条形码'),
     snapshots: requireData(snapshots, '网络快照'),
     events: requireData(events, '结构事件'),

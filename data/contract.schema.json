@@ -144,6 +144,7 @@
         "source": {
           "enum": [
             "synthetic",
+            "survey-informed-synthetic",
             "anonymous-statistics",
             "fixture"
           ]
@@ -312,7 +313,7 @@
                 "const": "1.1.0"
               },
               "source": {
-                "const": "synthetic"
+                "enum": ["synthetic", "survey-informed-synthetic"]
               }
             }
           },
@@ -391,7 +392,7 @@
           "then": {
             "properties": {
               "source": {
-                "const": "synthetic"
+                "enum": ["synthetic", "survey-informed-synthetic"]
               },
               "seed": {
                 "$ref": "#/definitions/count"

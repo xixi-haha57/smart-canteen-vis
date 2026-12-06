@@ -89,3 +89,5 @@
 以上半开区间对应仿真契约内的旧算法表。独立 ZigzagNetVis 伴随结果使用采样索引闭合窗口 `[windowStartIndex, windowEndIndex]`，在分析范围边缘截断，专业参数 r 表示边界之间的采样步数。条带几何根据已验证的偶数步成员样本绘制，奇数步表示并集。按年级和分量高亮只更新展示。伴随结果 1.0.1 继续使用既有 JSON Schema，仿真契约保留 1.2.0。[工作台数据接口](ALGORITHM_DATA_GUIDE.md)
 
 第五阶段预筛选沿用伴随表的 `grades`、`canteenId`、`startIndex` 和 `endIndex`。实验摘要由独立的 `data/experiments.schema.json` 验证，仿真导出继续使用 1.2.0，新实验目录不改变既有算法索引。[实验数据指南](EXPERIMENT_DATA_GUIDE.md)
+
+真实问卷为独立聚合契约 1.0.0，`source_type: survey`，以 `data/survey.schema.json` 校验。问卷引导的合成观测继续采用仿真契约 1.2.0，清单以 `survey-informed-synthetic` 标示，与原四场景的 `synthetic` 区分。保留的实地监测标识暂无发布数据。[问卷数据接口](SURVEY_DATA_GUIDE.md)

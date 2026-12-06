@@ -5,7 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from algorithm.contract import ROOT, read_dataset, read_json, validate_document
-from algorithm.simulation.engine import SCENARIOS
+from algorithm.simulation.engine import BASE_SCENARIOS, SCENARIOS
+from algorithm.simulation.survey import SCENARIO, configure
 from algorithm.simulation.export import generate
 from scripts.publish_data import publish, write_json
 
@@ -51,11 +52,15 @@ def main():
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--destination", type=Path, default=DEFAULT_DESTINATION)
     parser.add_argument("--version", default="1.0.1")
+    parser.add_argument("--survey", type=Path, default=DEFAULT_DESTINATION / "survey" / "campus_dining_survey_summary.json")
+    parser.add_argument("--survey-pressure", action="store_true", help="Increase assumed service durations in the survey scenario")
     args = parser.parse_args()
-    sources = [args.output / name for name in SCENARIOS] if args.scenario == "all" else [args.output / args.scenario]
+    sources = [args.output / name for name in BASE_SCENARIOS] if args.scenario == "all" else [args.output / args.scenario]
     try:
         if args.action == "generate":
             config = read_json(args.config)
+            if args.scenario == SCENARIO:
+                config = configure(config, args.survey, pressure=args.survey_pressure)
             if args.seed is not None:
                 config["seed"] = args.seed
             if args.students is not None:
