@@ -5,7 +5,11 @@ const channel = process.env.CANTEEN_BROWSER_CHANNEL
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: process.env.CANTEEN_SIMULATION_E2E ? '**/*.e2e.ts' : '**/site.e2e.ts',
+  testMatch: [
+    '**/site.e2e.ts',
+    ...(process.env.CANTEEN_SIMULATION_E2E ? ['**/simulation.e2e.ts'] : []),
+    ...(process.env.CANTEEN_ZIGZAG_E2E ? ['**/zigzag.e2e.ts'] : []),
+  ],
   use: { baseURL, channel },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

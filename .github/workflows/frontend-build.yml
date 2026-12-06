@@ -8,6 +8,7 @@ on:
     paths:
       - 'frontend/**'
       - 'data/contract.schema.json'
+      - 'data/zigzag.schema.json'
       - 'tests/data/fixtures/**'
       - '.github/workflows/frontend-build.yml'
   workflow_dispatch:

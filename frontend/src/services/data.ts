@@ -1,13 +1,16 @@
 import Ajv from 'ajv'
 import addFormats from 'ajv-formats'
 import schema from '../../../data/contract.schema.json'
+import zigzagSchema from '../../../data/zigzag.schema.json'
 import type { DataTable, Manifest, ScenarioCatalog, ScenarioRelease, TableName } from '../types/data'
+import type { ZigzagAnalysis, ZigzagResolutions, ZigzagSnapshots } from '../types/zigzag'
 import { validateManifestTime } from '../utils/time'
 import { parseDatasetJson } from './strictJson'
 
 const ajv = new Ajv()
 addFormats(ajv)
 ajv.addSchema(schema, 'canteen')
+ajv.addSchema(zigzagSchema, 'zigzag')
 const fixtures = import.meta.glob<string>('../../../tests/data/fixtures/minimal/*.json', {
   eager: true, query: '?url&no-inline', import: 'default',
 })
@@ -23,8 +26,9 @@ export function dataUrl(path: string, base = import.meta.env.BASE_URL) {
 
 async function load<T>(
   url: string | undefined,
-  kind: 'manifest' | 'scenarioCatalog' | TableName,
+  kind: 'manifest' | 'scenarioCatalog' | TableName | 'catalog',
   signal?: AbortSignal,
+  schemaName = 'canteen',
 ): Promise<LoadResult<T>> {
   if (!url) return { status: 'empty', reason: 'missing' }
   try {
@@ -35,7 +39,7 @@ async function load<T>(
     }
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const data = parseDatasetJson(await response.text())
-    if (!ajv.validate<T>(`canteen#/definitions/${kind}`, data)) {
+    if (!ajv.validate<T>(`${schemaName}#/definitions/${kind}`, data)) {
       throw new Error(`数据格式有误（${kind}）`)
     }
     return { status: 'ready', data }
@@ -48,6 +52,24 @@ const fixtureUrl = (filename: string) => fixtures[`../../../tests/data/fixtures/
 
 export function loadScenarioCatalog(signal?: AbortSignal) {
   return load<ScenarioCatalog>(dataUrl('scenarios.json'), 'scenarioCatalog', signal)
+}
+
+export function loadZigzagCatalog(signal?: AbortSignal) {
+  return load<{ analyses: ZigzagAnalysis[] }>(dataUrl('zigzag/index.json'), 'catalog', signal, 'zigzag')
+}
+
+interface ZigzagTables { resolutions: ZigzagResolutions; snapshots: ZigzagSnapshots }
+
+export async function loadZigzagTable<K extends keyof ZigzagTables>(
+  analysis: ZigzagAnalysis, kind: K, signal?: AbortSignal,
+): Promise<LoadResult<ZigzagTables[K]>> {
+  const path = `zigzag/${encodeURIComponent(analysis.analysisId)}/${encodeURIComponent(analysis.resultVersion)}/${kind}.json`
+  const result = await load<ZigzagTables[K]>(dataUrl(path), kind, signal, 'zigzag')
+  if (result.status === 'ready' && (result.data.analysisId !== analysis.analysisId ||
+      result.data.resultVersion !== analysis.resultVersion)) {
+    return { status: 'error', message: '算法文件与结果版本不一致' }
+  }
+  return result
 }
 
 export async function loadManifest(mode: 'published' | 'fixture' = 'published', signal?: AbortSignal, release?: ScenarioRelease) {

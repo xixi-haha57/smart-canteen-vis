@@ -1,0 +1,759 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "analysisId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{24}$"
+        },
+        "resultVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "datasetId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+        },
+        "datasetVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "inputHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "algorithmVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "sampleIntervalSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "startTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "canteenId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grades": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "year1",
+              "year2",
+              "year3",
+              "year4"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "nodeMode": {
+          "enum": [
+            "paper",
+            "presence"
+          ]
+        },
+        "startIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 9007199254740991,
+            "multipleOf": 2
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "maxRecommendations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "snapshotIndices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "analysisId",
+        "resultVersion",
+        "datasetId",
+        "datasetVersion",
+        "inputHash",
+        "algorithmVersion",
+        "sampleIntervalSeconds",
+        "startTime",
+        "canteenId",
+        "grades",
+        "nodeMode",
+        "startIndex",
+        "endIndex",
+        "candidates",
+        "maxRecommendations",
+        "snapshotIndices"
+      ],
+      "additionalProperties": false
+    },
+    "catalog": {
+      "type": "object",
+      "properties": {
+        "analyses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/analysis"
+          }
+        }
+      },
+      "required": [
+        "analyses"
+      ],
+      "additionalProperties": false
+    },
+    "resolutions": {
+      "type": "object",
+      "properties": {
+        "analysisId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{24}$"
+        },
+        "resultVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "kind": {
+          "const": "resolutions"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "leftSteps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "multipleOf": 2
+              },
+              "rightSteps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "multipleOf": 2
+              },
+              "distanceSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "shiftSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "scoreSeconds": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "leftSteps",
+              "rightSteps",
+              "distanceSeconds",
+              "shiftSeconds",
+              "scoreSeconds"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "leftSteps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "multipleOf": 2
+              },
+              "rightSteps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "multipleOf": 2
+              },
+              "distanceSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "shiftSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "scoreSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "prominenceSeconds": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "leftSteps",
+              "rightSteps",
+              "distanceSeconds",
+              "shiftSeconds",
+              "scoreSeconds",
+              "prominenceSeconds"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "scales": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "multipleOf": 2
+              },
+              "barCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "steps",
+              "barCount"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "type": "integer",
+                "minimum": 0,
+                "multipleOf": 2
+              },
+              "barCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "membershipStatus": {
+                "enum": [
+                  "verified",
+                  "unavailable"
+                ]
+              }
+            },
+            "required": [
+              "steps",
+              "barCount",
+              "membershipStatus"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "analysisId",
+        "resultVersion",
+        "kind",
+        "points",
+        "recommendations",
+        "scales",
+        "observations"
+      ],
+      "additionalProperties": false
+    },
+    "barcodes": {
+      "type": "object",
+      "properties": {
+        "analysisId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{24}$"
+        },
+        "resultVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "kind": {
+          "const": "barcodes"
+        },
+        "mathematical": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "multipleOf": 2
+              },
+              "intervals": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            },
+            "required": [
+              "steps",
+              "intervals"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "colored": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "multipleOf": 2
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "barId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                    },
+                    "birthStep": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "deathStepExclusive": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "samples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "timeIndex": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "memberIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                            },
+                            "minItems": 1,
+                            "uniqueItems": true
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "gradeCounts": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "minItems": 4,
+                            "maxItems": 4
+                          }
+                        },
+                        "required": [
+                          "timeIndex",
+                          "memberIds",
+                          "size",
+                          "gradeCounts"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "barId",
+                    "birthStep",
+                    "deathStepExclusive",
+                    "samples"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "status": {
+                "enum": [
+                  "verified",
+                  "unavailable"
+                ]
+              },
+              "barCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "steps",
+              "paths",
+              "status",
+              "barCount"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "analysisId",
+        "resultVersion",
+        "kind",
+        "mathematical",
+        "colored"
+      ],
+      "additionalProperties": false
+    },
+    "snapshots": {
+      "type": "object",
+      "properties": {
+        "analysisId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{24}$"
+        },
+        "resultVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "kind": {
+          "const": "snapshots"
+        },
+        "scales": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "multipleOf": 2
+              },
+              "frames": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "timeIndex": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "windowStartIndex": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "windowEndIndex": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "nodeCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "edgeCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "componentCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "timeIndex",
+                    "windowStartIndex",
+                    "windowEndIndex",
+                    "nodeCount",
+                    "edgeCount",
+                    "componentCount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "timeIndex": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "windowStartIndex": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "windowEndIndex": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                          },
+                          "grade": {
+                            "enum": [
+                              "year1",
+                              "year2",
+                              "year3",
+                              "year4"
+                            ]
+                          },
+                          "componentId": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                          },
+                          "barId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "grade",
+                          "componentId",
+                          "barId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "edges": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    }
+                  },
+                  "required": [
+                    "timeIndex",
+                    "windowStartIndex",
+                    "windowEndIndex",
+                    "nodes",
+                    "edges"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "steps",
+              "frames",
+              "details"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "analysisId",
+        "resultVersion",
+        "kind",
+        "scales"
+      ],
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "object",
+      "properties": {
+        "analysisId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{24}$"
+        },
+        "resultVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "kind": {
+          "const": "events"
+        },
+        "scales": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "multipleOf": 2
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "step": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "leftIndex": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "rightIndex": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "kind": {
+                      "enum": [
+                        "merge",
+                        "split"
+                      ]
+                    },
+                    "fromComponentIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "toComponentIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "step",
+                    "leftIndex",
+                    "rightIndex",
+                    "kind",
+                    "fromComponentIds",
+                    "toComponentIds"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "steps",
+              "events"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "analysisId",
+        "resultVersion",
+        "kind",
+        "scales"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

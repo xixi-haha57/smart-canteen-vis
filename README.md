@@ -81,6 +81,18 @@ npm.cmd run preview
 
 打开 [模拟食堂人群演化](http://127.0.0.1:4173/smart-canteen-vis/#/analysis)。数据默认生成到 `data/processed/stage02` 并发布到 `frontend/public/data`，这两个生成位置均由 Git 忽略。浏览器回归可从 `frontend` 运行 `$env:CANTEEN_SIMULATION_E2E='1'; npm.cmd run test:e2e`，需要先生成和构建。仿真及联调细节见[设计](docs/SIMULATION_DESIGN.md)、[配置](docs/SCENARIO_CONFIG.md)、[数据指南](docs/SIMULATION_DATA_GUIDE.md)和[阶段报告](docs/STAGE_02_REPORT.md)。
 
+## 第三阶段算法
+
+发布仿真数据后，在仓库根目录按[算法联调指南](docs/ALGORITHM_DATA_GUIDE.md)生成、校验和发布观察尺度、数学条形码及网络快照。示例使用集中下课和模拟食堂 1：
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.zigzag generate --scenario class_release --canteen sim-c1
+.\.venv\Scripts\python.exe -m scripts.zigzag validate --scenario class_release --canteen sim-c1
+.\.venv\Scripts\python.exe -m scripts.zigzag publish --scenario class_release --canteen sim-c1
+```
+
+重新构建前端后，在人群演化或多尺度探索页查看结果。[算法说明](docs/ZIGZAG_ALGORITHM.md) · [第三阶段报告](docs/STAGE_03_REPORT.md)
+
 ## 工作区
 
 | 目录 | 用途 |
