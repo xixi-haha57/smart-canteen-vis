@@ -11,6 +11,10 @@ ajv.addSchema(schema, 'canteen')
 const fixtures = import.meta.glob<string>('../../../tests/data/fixtures/minimal/*.json', {
   eager: true, query: '?url&no-inline', import: 'default',
 })
+const studentFixtures = import.meta.glob<string>('./fixtures/student-dining/*.json', {
+  eager: true, query: '?url&no-inline', import: 'default',
+})
+const studentFixtureId = 'fixture-student-dining'
 
 export type LoadResult<T> =
   | { status: 'ready'; data: T }
@@ -44,15 +48,20 @@ async function load<T>(
   }
 }
 
-const fixtureUrl = (filename: string) => fixtures[`../../../tests/data/fixtures/minimal/${filename}.json`]
+function fixtureUrl(filename: string, datasetId?: string) {
+  return datasetId === studentFixtureId
+    ? studentFixtures[`./fixtures/student-dining/${filename}.json`]
+    : fixtures[`../../../tests/data/fixtures/minimal/${filename}.json`]
+}
 
-export async function loadManifest(mode: 'published' | 'fixture' = 'published', signal?: AbortSignal) {
+export async function loadManifest(mode: 'published' | 'fixture' | 'student-fixture' = 'published', signal?: AbortSignal) {
+  const isFixture = mode !== 'published'
   const result = await load<Manifest>(
-    mode === 'fixture' ? fixtureUrl('manifest') : dataUrl('manifest.json'), 'manifest', signal,
+    isFixture ? fixtureUrl('manifest', mode === 'student-fixture' ? studentFixtureId : undefined) : dataUrl('manifest.json'),
+    'manifest', signal,
   )
   if (result.status !== 'ready') return result
-  if ((result.data.source === 'fixture') !== (mode === 'fixture')
-    || (result.data.generationStatus === 'fixture') !== (mode === 'fixture')) {
+  if ((result.data.source === 'fixture') !== isFixture || (result.data.generationStatus === 'fixture') !== isFixture) {
     return { status: 'error', message: '数据来源标识与读取入口不一致' } as const
   }
   try {
@@ -67,7 +76,7 @@ export async function loadTable<K extends TableName>(
   manifest: Manifest, kind: K, signal?: AbortSignal,
 ): Promise<LoadResult<DataTable<K>>> {
   if (!manifest.availableTables.includes(kind)) return { status: 'empty', reason: 'missing' }
-  const url = manifest.source === 'fixture' ? fixtureUrl(kind)
+  const url = manifest.source === 'fixture' ? fixtureUrl(kind, manifest.datasetId)
     : dataUrl(`${manifest.datasetId}/${manifest.datasetVersion}/${kind}.json`)
   const result = await load<DataTable<K>>(url, kind, signal)
   if (result.status === 'empty') return { status: 'error', message: `缺少已登记的数据文件（${kind}）` }

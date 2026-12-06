@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.1.0",
+  "datasetId": "fixture-student-dining",
+  "datasetVersion": "1.0.0",
+  "kind": "occupancy",
+  "origin": "observations",
+  "rows": [
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 0,"areaId": "hx-south","presentCount": 10,"diningCount": 10,"occupiedSeats": 10,"seatOccupancyRate": 0.16666666666666666},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 1,"areaId": "hx-south","presentCount": 23,"diningCount": 23,"occupiedSeats": 23,"seatOccupancyRate": 0.38333333333333336},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 2,"areaId": "hx-south","presentCount": 36,"diningCount": 36,"occupiedSeats": 36,"seatOccupancyRate": 0.6},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 3,"areaId": "hx-south","presentCount": 32,"diningCount": 32,"occupiedSeats": 32,"seatOccupancyRate": 0.5333333333333333},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 4,"areaId": "hx-south","presentCount": 20,"diningCount": 20,"occupiedSeats": 20,"seatOccupancyRate": 0.3333333333333333},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 5,"areaId": "hx-south","presentCount": 17,"diningCount": 17,"occupiedSeats": 17,"seatOccupancyRate": 0.2833333333333333},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 0,"areaId": "hx-north","presentCount": 6,"diningCount": 6,"occupiedSeats": 6,"seatOccupancyRate": 0.15},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 1,"areaId": "hx-north","presentCount": 14,"diningCount": 14,"occupiedSeats": 14,"seatOccupancyRate": 0.35},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 2,"areaId": "hx-north","presentCount": 23,"diningCount": 23,"occupiedSeats": 23,"seatOccupancyRate": 0.575},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 3,"areaId": "hx-north","presentCount": 18,"diningCount": 18,"occupiedSeats": 18,"seatOccupancyRate": 0.45},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 4,"areaId": "hx-north","presentCount": 11,"diningCount": 11,"occupiedSeats": 11,"seatOccupancyRate": 0.275},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 5,"areaId": "hx-north","presentCount": 10,"diningCount": 10,"occupiedSeats": 10,"seatOccupancyRate": 0.25},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 0,"areaId": "hx-upper","presentCount": 4,"diningCount": 4,"occupiedSeats": 4,"seatOccupancyRate": 0.0625},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 1,"areaId": "hx-upper","presentCount": 11,"diningCount": 11,"occupiedSeats": 11,"seatOccupancyRate": 0.171875},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 2,"areaId": "hx-upper","presentCount": 21,"diningCount": 21,"occupiedSeats": 21,"seatOccupancyRate": 0.328125},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 3,"areaId": "hx-upper","presentCount": 19,"diningCount": 19,"occupiedSeats": 19,"seatOccupancyRate": 0.296875},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 4,"areaId": "hx-upper","presentCount": 10,"diningCount": 10,"occupiedSeats": 10,"seatOccupancyRate": 0.15625},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 5,"areaId": "hx-upper","presentCount": 6,"diningCount": 6,"occupiedSeats": 6,"seatOccupancyRate": 0.09375},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 0,"areaId": "jy-main","presentCount": 12,"diningCount": 12,"occupiedSeats": 12,"seatOccupancyRate": 0.16216216216216217},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 1,"areaId": "jy-main","presentCount": 32,"diningCount": 32,"occupiedSeats": 32,"seatOccupancyRate": 0.43243243243243246},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 2,"areaId": "jy-main","presentCount": 59,"diningCount": 59,"occupiedSeats": 59,"seatOccupancyRate": 0.7972972972972973},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 3,"areaId": "jy-main","presentCount": 54,"diningCount": 54,"occupiedSeats": 54,"seatOccupancyRate": 0.7297297297297297},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 4,"areaId": "jy-main","presentCount": 18,"diningCount": 18,"occupiedSeats": 18,"seatOccupancyRate": 0.24324324324324326},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 5,"areaId": "jy-main","presentCount": 0,"diningCount": 0,"occupiedSeats": 0,"seatOccupancyRate": 0}
+  ]
+}

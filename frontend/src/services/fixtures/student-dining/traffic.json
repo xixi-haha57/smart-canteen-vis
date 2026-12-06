@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.1.0",
+  "datasetId": "fixture-student-dining",
+  "datasetVersion": "1.0.0",
+  "kind": "traffic",
+  "origin": "observations",
+  "rows": [
+    {"canteenId": "huixian","floorId": null,"timeIndex": 0,"entries": 0,"exits": 0,"presentCount": 35},
+    {"canteenId": "huixian","floorId": null,"timeIndex": 1,"entries": 43,"exits": 0,"presentCount": 78},
+    {"canteenId": "huixian","floorId": null,"timeIndex": 2,"entries": 54,"exits": 0,"presentCount": 132},
+    {"canteenId": "huixian","floorId": null,"timeIndex": 3,"entries": 0,"exits": 27,"presentCount": 105},
+    {"canteenId": "huixian","floorId": null,"timeIndex": 4,"entries": 0,"exits": 47,"presentCount": 58},
+    {"canteenId": "huixian","floorId": null,"timeIndex": 5,"entries": 0,"exits": 12,"presentCount": 46},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 0,"entries": 0,"exits": 0,"presentCount": 26},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 1,"entries": 29,"exits": 0,"presentCount": 55},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 2,"entries": 32,"exits": 0,"presentCount": 87},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 3,"entries": 0,"exits": 15,"presentCount": 72},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 4,"entries": 0,"exits": 30,"presentCount": 42},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 5,"entries": 0,"exits": 6,"presentCount": 36},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 0,"entries": 0,"exits": 0,"presentCount": 9},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 1,"entries": 14,"exits": 0,"presentCount": 23},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 2,"entries": 22,"exits": 0,"presentCount": 45},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 3,"entries": 0,"exits": 12,"presentCount": 33},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 4,"entries": 0,"exits": 17,"presentCount": 16},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 5,"entries": 0,"exits": 6,"presentCount": 10},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 0,"entries": 0,"exits": 0,"presentCount": 23},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 1,"entries": 25,"exits": 0,"presentCount": 48},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 2,"entries": 33,"exits": 0,"presentCount": 81},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 3,"entries": 0,"exits": 6,"presentCount": 75},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 4,"entries": 0,"exits": 42,"presentCount": 33},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 5,"entries": 0,"exits": 33,"presentCount": 0}
+  ]
+}

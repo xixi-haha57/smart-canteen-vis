@@ -1,0 +1,47 @@
+.dining-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--space-1) var(--space-2);
+  margin-block: var(--space-2);
+}
+
+.dining-control {
+  display: grid;
+  gap: .3rem;
+  min-width: 0;
+  font-size: .86rem;
+  font-weight: 700;
+}
+
+.dining-control select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #a6bbac;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--forest);
+  padding: .45rem .55rem;
+  font: inherit;
+  font-weight: 500;
+}
+
+.dining-control select:disabled { opacity: .7; }
+
+.dining-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .35rem .7rem;
+  border: 1px solid #a6bbac;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--forest);
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dining-secondary:hover { background: var(--selected); }

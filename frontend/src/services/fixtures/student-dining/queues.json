@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.1.0",
+  "datasetId": "fixture-student-dining",
+  "datasetVersion": "1.0.0",
+  "kind": "queues",
+  "origin": "observations",
+  "rows": [
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 0,"windowId": "hx-meals","queueCount": 3,"serviceCapacityPerMinute": 6,"estimatedWaitSeconds": 30},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 1,"windowId": "hx-meals","queueCount": 9,"serviceCapacityPerMinute": 6,"estimatedWaitSeconds": 90},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 2,"windowId": "hx-meals","queueCount": 16,"serviceCapacityPerMinute": 6,"estimatedWaitSeconds": 160},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 3,"windowId": "hx-meals","queueCount": 11,"serviceCapacityPerMinute": 6,"estimatedWaitSeconds": 110},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 4,"windowId": "hx-meals","queueCount": 4,"serviceCapacityPerMinute": 6,"estimatedWaitSeconds": 40},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 5,"windowId": "hx-meals","queueCount": 3,"serviceCapacityPerMinute": 6,"estimatedWaitSeconds": 30},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 0,"windowId": "hx-noodles","queueCount": 2,"serviceCapacityPerMinute": 4,"estimatedWaitSeconds": 30},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 1,"windowId": "hx-noodles","queueCount": 5,"serviceCapacityPerMinute": 4,"estimatedWaitSeconds": 75},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 2,"windowId": "hx-noodles","queueCount": 8,"serviceCapacityPerMinute": 4,"estimatedWaitSeconds": 120},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 3,"windowId": "hx-noodles","queueCount": 6,"serviceCapacityPerMinute": 4,"estimatedWaitSeconds": 90},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 4,"windowId": "hx-noodles","queueCount": 3,"serviceCapacityPerMinute": 4,"estimatedWaitSeconds": 45},
+    {"canteenId": "huixian","floorId": "huixian-1","timeIndex": 5,"windowId": "hx-noodles","queueCount": 0,"serviceCapacityPerMinute": 4,"estimatedWaitSeconds": null},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 0,"windowId": "hx-light","queueCount": 0,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 0},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 1,"windowId": "hx-light","queueCount": 2,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 24},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 2,"windowId": "hx-light","queueCount": 6,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 72},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 3,"windowId": "hx-light","queueCount": 3,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 36},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 4,"windowId": "hx-light","queueCount": 1,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 12},
+    {"canteenId": "huixian","floorId": "huixian-2","timeIndex": 5,"windowId": "hx-light","queueCount": 0,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 0},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 0,"windowId": "jy-meals","queueCount": 2,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 24},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 1,"windowId": "jy-meals","queueCount": 5,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 60},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 2,"windowId": "jy-meals","queueCount": 13,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 156},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 3,"windowId": "jy-meals","queueCount": 7,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 84},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 4,"windowId": "jy-meals","queueCount": 3,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 36},
+    {"canteenId": "juya","floorId": "juya-1","timeIndex": 5,"windowId": "jy-meals","queueCount": 0,"serviceCapacityPerMinute": 5,"estimatedWaitSeconds": 0}
+  ]
+}
