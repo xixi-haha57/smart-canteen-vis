@@ -3,6 +3,7 @@ import fixture from '../../tests/data/fixtures/minimal/manifest.json' with { typ
 
 test('loads all routes and the fixture under the repository base', async ({ page }) => {
   await page.route('**/smart-canteen-vis/data/manifest.json', route => route.fulfill({ status: 404 }))
+  await page.route('**/smart-canteen-vis/data/experiments/**', route => route.fulfill({ contentType: 'text/html', body: '' }))
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
@@ -23,7 +24,8 @@ test('loads all routes and the fixture under the repository base', async ({ page
   for (const heading of ['多尺度探索', '技术探索', '人群演化']) {
     await secondary.getByRole('link', { name: heading }).click()
     await expect(page.getByRole('heading', { name: heading, level: 1, exact: true })).toBeVisible()
-    await expect(page.getByText('待开发', { exact: true })).toBeVisible()
+    if (heading === '技术探索') await expect(page.getByRole('heading', { name: '已有数学验证' })).toBeVisible()
+    else await expect(page.getByText('待开发', { exact: true })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual((await page.viewportSize())!.width)
   }
   await expect(page.getByRole('status')).toHaveText('暂无已发布数据集。')

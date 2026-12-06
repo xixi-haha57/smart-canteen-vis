@@ -2,8 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import DataStatus from '../../components/common/DataStatus.vue'
-import SimulationPreview from './SimulationPreview.vue'
-import ZigzagPreview from '../../components/visualization/ZigzagPreview.vue'
+import ZigzagWorkbench from '../../components/visualization/ZigzagWorkbench.vue'
 import { loadManifest, loadTable } from '../../services/data'
 import { useAnalysisStore } from '../../stores/analysis'
 import type { Manifest } from '../../types/data'
@@ -65,10 +64,9 @@ watch(mode, async (value, previousMode, onCleanup) => {
     <h1>人群演化</h1>
     <p>查看就餐人群关系如何随时间变化。</p>
   </section>
-  <SimulationPreview v-if="manifest?.simulation" :initial="manifest" />
-  <ZigzagPreview v-if="manifest?.simulation" />
+  <ZigzagWorkbench v-if="manifest?.simulation" />
   <div class="analysis-grid">
-    <section class="panel chart-panel" aria-labelledby="chart-heading">
+    <section v-if="!manifest?.simulation" class="panel chart-panel" aria-labelledby="chart-heading">
       <h2 id="chart-heading">人群演化图</h2>
       <div class="chart-placeholder"><strong>待开发</strong><span>人群演化图与人群关系图将在后续阶段接入。</span></div>
     </section>

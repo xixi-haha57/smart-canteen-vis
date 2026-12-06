@@ -2,15 +2,18 @@ import Ajv from 'ajv'
 import addFormats from 'ajv-formats'
 import schema from '../../../data/contract.schema.json'
 import zigzagSchema from '../../../data/zigzag.schema.json'
+import experimentSchema from '../../../data/experiments.schema.json'
 import type { DataTable, Manifest, ScenarioCatalog, ScenarioRelease, TableName } from '../types/data'
-import type { ZigzagAnalysis, ZigzagResolutions, ZigzagSnapshots } from '../types/zigzag'
+import type { ZigzagAnalysis, ZigzagBarcodes, ZigzagEvents, ZigzagResolutions, ZigzagSnapshots } from '../types/zigzag'
 import { validateManifestTime } from '../utils/time'
 import { parseDatasetJson } from './strictJson'
+import { experimentDirectory, experimentVersion, type NetworkExperiments, type StaggerExperiments } from '../types/experiments'
 
 const ajv = new Ajv()
 addFormats(ajv)
 ajv.addSchema(schema, 'canteen')
 ajv.addSchema(zigzagSchema, 'zigzag')
+ajv.addSchema(experimentSchema, 'experiments')
 const fixtures = import.meta.glob<string>('../../../tests/data/fixtures/minimal/*.json', {
   eager: true, query: '?url&no-inline', import: 'default',
 })
@@ -26,7 +29,7 @@ export function dataUrl(path: string, base = import.meta.env.BASE_URL) {
 
 async function load<T>(
   url: string | undefined,
-  kind: 'manifest' | 'scenarioCatalog' | TableName | 'catalog',
+  kind: 'manifest' | 'scenarioCatalog' | TableName | 'catalog' | keyof ZigzagTables | keyof Experiments,
   signal?: AbortSignal,
   schemaName = 'canteen',
 ): Promise<LoadResult<T>> {
@@ -54,20 +57,38 @@ export function loadScenarioCatalog(signal?: AbortSignal) {
   return load<ScenarioCatalog>(dataUrl('scenarios.json'), 'scenarioCatalog', signal)
 }
 
-export function loadZigzagCatalog(signal?: AbortSignal) {
-  return load<{ analyses: ZigzagAnalysis[] }>(dataUrl('zigzag/index.json'), 'catalog', signal, 'zigzag')
+export type ZigzagCollection = 'baseline' | 'experiment'
+const zigzagDirectory = (collection: ZigzagCollection) => collection === 'experiment' ? `${experimentDirectory}/zigzag` : 'zigzag'
+
+export function loadZigzagCatalog(signal?: AbortSignal, collection: ZigzagCollection = 'baseline') {
+  return load<{ analyses: ZigzagAnalysis[] }>(dataUrl(`${zigzagDirectory(collection)}/index.json`), 'catalog', signal, 'zigzag')
 }
 
-interface ZigzagTables { resolutions: ZigzagResolutions; snapshots: ZigzagSnapshots }
+interface ZigzagTables {
+  resolutions: ZigzagResolutions
+  snapshots: ZigzagSnapshots
+  barcodes: ZigzagBarcodes
+  events: ZigzagEvents
+}
 
 export async function loadZigzagTable<K extends keyof ZigzagTables>(
-  analysis: ZigzagAnalysis, kind: K, signal?: AbortSignal,
+  analysis: ZigzagAnalysis, kind: K, signal?: AbortSignal, collection: ZigzagCollection = 'baseline',
 ): Promise<LoadResult<ZigzagTables[K]>> {
-  const path = `zigzag/${encodeURIComponent(analysis.analysisId)}/${encodeURIComponent(analysis.resultVersion)}/${kind}.json`
+  const path = `${zigzagDirectory(collection)}/${encodeURIComponent(analysis.analysisId)}/${encodeURIComponent(analysis.resultVersion)}/${kind}.json`
   const result = await load<ZigzagTables[K]>(dataUrl(path), kind, signal, 'zigzag')
   if (result.status === 'ready' && (result.data.analysisId !== analysis.analysisId ||
       result.data.resultVersion !== analysis.resultVersion)) {
     return { status: 'error', message: '算法文件与结果版本不一致' }
+  }
+  return result
+}
+
+interface Experiments { networks: NetworkExperiments; stagger: StaggerExperiments }
+
+export async function loadExperiments<K extends keyof Experiments>(kind: K, signal?: AbortSignal) {
+  const result = await load<Experiments[K]>(dataUrl(`${experimentDirectory}/${kind}.json`), kind, signal, 'experiments')
+  if (result.status === 'ready' && result.data.version !== experimentVersion) {
+    return { status: 'error', message: '实验文件版本不一致' } as const
   }
   return result
 }

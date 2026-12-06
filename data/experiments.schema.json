@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "counts": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+    "stat": {
+      "type": "object", "required": ["mean", "sd"],
+      "properties": { "mean": { "type": "number" }, "sd": { "type": ["number", "null"], "minimum": 0 } }
+    },
+    "windowStat": {
+      "type": "object", "required": ["min", "mean", "max"],
+      "properties": { "min": { "type": "number" }, "mean": { "type": "number" }, "max": { "type": "number" } }
+    },
+    "window": {
+      "type": "object", "required": ["nodes", "edges", "isolated", "components"],
+      "additionalProperties": { "$ref": "#/definitions/windowStat" }
+    },
+    "score": {
+      "type": "object", "required": ["leftSteps", "rightSteps", "distanceSeconds", "shiftSeconds", "scoreSeconds"],
+      "properties": {
+        "leftSteps": { "type": "integer", "minimum": 0 }, "rightSteps": { "type": "integer", "minimum": 0 },
+        "distanceSeconds": { "type": "number", "minimum": 0 }, "shiftSeconds": { "type": "number", "minimum": 0 },
+        "scoreSeconds": { "type": "number", "minimum": 0 }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": ["label", "analysisId", "resultVersion", "startIndex", "endIndex", "referenceSteps",
+        "seconds", "instantNodes", "contactRecords", "bars", "durations", "windowStats", "points", "recommendations", "observations"],
+      "properties": {
+        "label": { "type": "string" }, "analysisId": { "type": "string", "pattern": "^[a-f0-9]{24}$" },
+        "resultVersion": { "$ref": "#/definitions/version" },
+        "startIndex": { "type": "integer" }, "endIndex": { "type": "integer" }, "referenceSteps": { "type": "integer" },
+        "seconds": { "type": "number", "minimum": 0 },
+        "instantNodes": { "type": "integer" }, "contactRecords": { "type": "integer" }, "bars": { "type": "integer" },
+        "durations": {
+          "type": "object", "required": ["medianSeconds", "bins"],
+          "properties": { "medianSeconds": { "type": ["number", "null"] }, "bins": { "$ref": "#/definitions/counts" } }
+        },
+        "windowStats": { "$ref": "#/definitions/window" },
+        "points": { "type": "array", "items": { "$ref": "#/definitions/score" } },
+        "recommendations": { "type": "array", "items": { "$ref": "#/definitions/score" } },
+        "observations": {
+          "type": "array", "items": {
+            "type": "object", "required": ["steps", "barCount", "membershipStatus"],
+            "properties": { "steps": { "type": "integer" }, "barCount": { "type": "integer" },
+              "membershipStatus": { "enum": ["verified", "unavailable"] } }
+          }
+        }
+      }
+    },
+    "networks": {
+      "type": "object",
+      "required": ["kind", "version", "source", "datasetId", "datasetVersion", "algorithmVersion", "seed", "startTime",
+        "sampleIntervalSeconds", "candidates", "peakRule", "grades", "periods", "nodeModes", "zeroScoreAudit"],
+      "properties": {
+        "kind": { "const": "networks" }, "source": { "const": "synthetic" },
+        "version": { "$ref": "#/definitions/version" }, "datasetId": { "type": "string" }, "datasetVersion": { "$ref": "#/definitions/version" },
+        "algorithmVersion": { "$ref": "#/definitions/version" }, "seed": { "type": "integer" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "sampleIntervalSeconds": { "type": "integer", "minimum": 1 },
+        "candidates": { "$ref": "#/definitions/counts" },
+        "peakRule": {
+          "type": "object", "required": ["percentage", "threshold", "peakIndex", "peakPresent"],
+          "properties": { "percentage": { "type": "integer" }, "threshold": { "type": "integer" },
+            "peakIndex": { "type": "integer" }, "peakPresent": { "type": "integer" } }
+        },
+        "grades": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/scope" } },
+        "periods": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/scope" } },
+        "nodeModes": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/definitions/scope" } },
+        "zeroScoreAudit": {
+          "type": "array", "items": {
+            "type": "object", "required": ["datasetId", "canteenId", "peakScoreSeconds", "rawSeconds", "shiftSeconds", "sampledLifetimeSeconds", "windows"],
+            "properties": {
+              "datasetId": { "type": "string" }, "canteenId": { "type": ["string", "null"] },
+              "peakScoreSeconds": { "type": "number" }, "sampledLifetimeSeconds": { "type": "number" },
+              "rawSeconds": { "$ref": "#/definitions/counts" }, "shiftSeconds": { "$ref": "#/definitions/counts" },
+              "windows": {
+                "type": "array", "items": {
+                  "type": "object", "required": ["steps", "bars", "stats"],
+                  "properties": { "steps": { "type": "integer" }, "bars": { "type": "integer" }, "stats": { "$ref": "#/definitions/window" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "metricValues": {
+      "type": "object", "required": ["peakPresent", "queueMeanSeconds", "queueMedianSeconds", "queueP90Seconds",
+        "queueTotalSeconds", "seatSearchMeanSeconds", "seatQueueStudentSeconds", "fullSeatSeconds", "maxSeatRate", "contacts"],
+      "additionalProperties": { "type": "number" }
+    },
+    "metricGroups": {
+      "type": "object", "required": ["classRelease", "staggered", "difference"],
+      "additionalProperties": { "$ref": "#/definitions/stat" }
+    },
+    "stagger": {
+      "type": "object", "required": ["kind", "version", "source", "generatorVersion", "pairs", "summary", "references"],
+      "properties": {
+        "kind": { "const": "stagger" }, "source": { "const": "synthetic" },
+        "version": { "$ref": "#/definitions/version" }, "generatorVersion": { "$ref": "#/definitions/version" },
+        "pairs": {
+          "type": "array", "minItems": 1, "items": {
+            "type": "object", "required": ["seed", "shiftedStudents", "commonCompletedService", "changedWindows",
+              "changedServiceSeconds", "classRelease", "staggered", "difference"],
+            "properties": {
+              "seed": { "type": "integer" }, "shiftedStudents": { "type": "integer" }, "commonCompletedService": { "type": "integer" },
+              "changedWindows": { "type": "integer" }, "changedServiceSeconds": { "type": "integer" },
+              "classRelease": { "$ref": "#/definitions/metricValues" }, "staggered": { "$ref": "#/definitions/metricValues" },
+              "difference": { "$ref": "#/definitions/metricValues" }
+            }
+          }
+        },
+        "summary": {
+          "type": "object", "required": ["peakPresent", "queueMeanSeconds", "queueMedianSeconds", "queueP90Seconds",
+            "queueTotalSeconds", "seatSearchMeanSeconds", "seatQueueStudentSeconds", "fullSeatSeconds", "maxSeatRate", "contacts"],
+          "additionalProperties": { "$ref": "#/definitions/metricGroups" }
+        },
+        "references": {
+          "type": "array", "items": {
+            "type": "object", "required": ["datasetId", "seed", "metrics"],
+            "properties": { "datasetId": { "type": "string" }, "seed": { "type": "integer" }, "metrics": { "$ref": "#/definitions/metricValues" } }
+          }
+        }
+      }
+    }
+  }
+}

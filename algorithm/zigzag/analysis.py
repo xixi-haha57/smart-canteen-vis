@@ -44,7 +44,7 @@ def event_rows(layers, arrows, start):
     return result
 
 
-def materialize(network, frames, resolution, computed, settings):
+def materialize(network, frames, resolution, computed, settings, *, membership_time_limit=8):
     layers, arrows, bars = computed
     paths = color_paths(layers, arrows)
     def check_paths(paths):
@@ -57,7 +57,7 @@ def materialize(network, frames, resolution, computed, settings):
     try:
         check_paths(paths)
     except ArithmeticError:
-        paths = exact_paths(layers, arrows, bars)
+        paths = exact_paths(layers, arrows, bars, time_limit=membership_time_limit)
         if paths is not None:
             check_paths(paths)
     verified = paths is not None
@@ -98,11 +98,7 @@ def materialize(network, frames, resolution, computed, settings):
             {"steps": resolution, "frames": stats, "details": detail}, event_rows(layers, arrows, start))
 
 
-def analyze(network, settings, progress=None):
-    start, end = settings["startIndex"], settings["endIndex"]
-    frames = network.frames(settings["canteenId"], settings["grades"], settings["nodeMode"], start, end)
-    population = len(network.ids)
-    candidates = settings["candidates"]
+def scan(frames, population, candidates, step_seconds, maximum, progress=None):
     if len(candidates) < 2 or sorted(set(candidates)) != candidates or any(r <= 0 or r % 2 for r in candidates):
         raise ValueError("Provide at least two increasing, positive even candidates")
     size = 2 * len(frames) - 1
@@ -115,15 +111,29 @@ def analyze(network, settings, progress=None):
             progress(r, len(bars), perf_counter() - clock)
         diagrams.append(diagram(bars, size))
         mathematical.append({"steps": r, "intervals": [[b.birth, b.stop if b.stop < size else None] for b in bars]})
-    step_seconds = network.manifest["sampleIntervalSeconds"]
     curve = suggestion(candidates, diagrams, step_seconds)
-    recommendations = peaks(curve, settings["maxRecommendations"])
+    return mathematical, curve, peaks(curve, maximum)
+
+
+def analyze(network, settings, progress=None, *, membership_time_limit=8):
+    start, end = settings["startIndex"], settings["endIndex"]
+    frames = network.frames(settings["canteenId"], settings["grades"], settings["nodeMode"], start, end)
+    scanned = scan(frames, len(network.ids), settings["candidates"],
+        network.manifest["sampleIntervalSeconds"], settings["maxRecommendations"], progress)
+    return build_results(network, frames, settings, scanned, membership_time_limit=membership_time_limit)
+
+
+def build_results(network, frames, settings, scanned, *, membership_time_limit=8):
+    mathematical, curve, recommendations = scanned
+    candidates = settings["candidates"]
+    population = len(network.ids)
 
     # Keep two scanned reference scales available even for a flat curve.
     display = sorted({0, candidates[0], candidates[-1], *(row["rightSteps"] for row in recommendations)})
     colored, snapshots, events = [], [], []
     for r in display:
-        paths, snap, changes = materialize(network, frames, r, compute(frames, r, population), settings)
+        paths, snap, changes = materialize(network, frames, r, compute(frames, r, population), settings,
+                                           membership_time_limit=membership_time_limit)
         colored.append(paths)
         snapshots.append(snap)
         events.append({"steps": r, "events": changes})

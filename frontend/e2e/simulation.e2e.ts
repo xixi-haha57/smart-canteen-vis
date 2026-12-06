@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
+import type { Rows } from '../src/types/data'
 
-test('switches real published scenarios, canteens and time without loading heavy tables', async ({ page }) => {
+test('switches the four published scenes, updates linked metrics and loads only the active scope', async ({ page }) => {
+  test.setTimeout(70_000)
   const errors: string[] = []
   const heavy: string[] = []
   page.on('pageerror', error => errors.push(error.message))
@@ -10,52 +12,70 @@ test('switches real published scenarios, canteens and time without loading heavy
   page.on('request', request => {
     if (/\/(contacts|spatialFrames|diningEvents)\.json$/.test(request.url())) heavy.push(request.url())
   })
+  const workbench = page.getByRole('region', { name: '人群演化工作台' })
+  const scenarios = workbench.getByRole('combobox', { name: '场景', exact: true })
+  const defaultPreview = page.waitForResponse(r => r.url().includes('/class_release/') && r.url().endsWith('/preview.json'))
   await page.goto('#/analysis')
-  await expect(page.getByText('校园场景仿真数据，非学校实时监测数据。')).toBeVisible()
-  const simulation = page.getByRole('region', { name: '校园食堂仿真预览' })
-  const scenarios = simulation.getByLabel('仿真场景')
+  await expect(workbench.getByTestId('contact-network')).toHaveCount(3)
+  await defaultPreview
   await expect(scenarios.locator('option')).toHaveCount(4)
-  for (const name of ['normal_lunch', 'class_release', 'window_closure', 'staggered_lunch']) {
+  expect(heavy.every(url => url.includes('/class_release/'))).toBeTruthy()
+  const canteens = workbench.getByRole('combobox', { name: '食堂', exact: true })
+  await expect(canteens.locator('option')).toHaveCount(3)
+  await canteens.selectOption('sim-c2')
+  await expect(workbench.getByTestId('contact-network')).toHaveCount(3)
+  await expect(workbench.getByLabel('分析对象').locator('option[value="paper"]')).toBeDisabled()
+  for (const name of ['normal_lunch', 'window_closure', 'staggered_lunch']) {
     const preview = page.waitForResponse(r => r.url().includes('/' + name + '/') && r.url().endsWith('/preview.json'))
-    // Load the default afresh on the first iteration and switch on the others.
-    if (name === 'normal_lunch') await page.reload()
-    else await scenarios.selectOption(name)
+    await scenarios.selectOption(name)
     const response = await preview
     expect(response.ok()).toBeTruthy()
-    const { rows, datasetId } = await response.json()
+    const { rows, datasetId }: { rows: Rows['preview'][]; datasetId: string } = await response.json()
     expect(datasetId).toBe(name)
-    const canteens = simulation.getByLabel('模拟食堂')
-    await expect(canteens.locator('option')).toHaveCount(2)
-    await canteens.selectOption('sim-c2')
-    const slider = page.getByRole('slider', { name: '仿真时间' })
+    const slider = workbench.getByRole('slider', { name: '观察时刻' })
     await slider.fill('180')
-    const actual = rows.find((row: { canteenId: string; timeIndex: number }) => row.canteenId === 'sim-c2' && row.timeIndex === 180)
-    await expect(simulation.getByText('12:00:00', { exact: true })).toBeVisible()
-    await expect(page.getByTestId('present-count')).toHaveText(String(actual.presentCount))
-    await expect(page.getByRole('img', { name: '当前食堂就餐人数随仿真时间变化' })).toBeVisible()
+    const actual = rows.find(row => row.canteenId === 'sim-c2' && row.timeIndex === 180)!
+    await expect(workbench.getByText('12:00:00', { exact: true }).first()).toBeVisible()
+    await expect(page.getByTestId('linked-present')).toHaveText(`${actual.presentCount} 人`)
+    await expect(page.getByRole('img', { name: '在场与排队人数趋势' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
   }
-  expect(heavy).toEqual([])
+  await workbench.getByRole('button', { name: '专业模式' }).click()
+  await expect(page.getByTestId('no-peak')).toBeVisible()
+  await expect(page.getByRole('button', { name: /选择推荐尺度/ })).toHaveCount(0)
+  await workbench.getByLabel('时间分辨率').selectOption('2')
+  await expect(workbench.getByRole('img', { name: '数学条形码' })).toBeVisible()
+  expect(heavy.some(url => url.endsWith('/diningEvents.json'))).toBe(false)
   expect(errors).toEqual([])
 })
 
-test('clears preview when an alternate scenario delivers an incompatible or empty table', async ({ page }) => {
+test('rejects a mixed-version or empty preview and removes the previous scope', async ({ page }) => {
+  const workbench = page.getByRole('region', { name: '人群演化工作台' })
   await page.goto('#/analysis')
-  const select = page.getByLabel('仿真场景')
-  await expect(select.locator('option')).toHaveCount(4)
-  await expect(page.getByTestId('present-count')).toBeVisible()
-  await page.route('**/class_release/*/preview.json', async route => {
+  const scope = workbench.getByRole('combobox', { name: '场景', exact: true })
+  await expect(scope.locator('option')).toHaveCount(4)
+  await expect(page.getByTestId('linked-present')).toBeVisible()
+  await page.route('**/normal_lunch/*/preview.json', async route => {
     const response = await route.fetch()
-    await route.fulfill({ json: { ...await response.json(), datasetId: 'normal_lunch' } })
+    await route.fulfill({ json: { ...await response.json(), datasetId: 'class_release' } })
   })
-  await select.selectOption('class_release')
-  await expect(page.getByRole('alert')).toContainText('场景数据读取失败')
-  await expect(page.getByTestId('present-count')).toHaveCount(0)
+  await scope.selectOption('normal_lunch')
+  await expect(workbench.getByRole('alert')).toContainText('版本不一致')
+  await expect(workbench.getByTestId('contact-network')).toHaveCount(0)
+  await expect(page.getByTestId('linked-present')).toHaveCount(0)
   await page.route('**/window_closure/*/preview.json', async route => {
     const response = await route.fetch()
     await route.fulfill({ json: { ...await response.json(), rows: [] } })
   })
-  await select.selectOption('window_closure')
-  await expect(page.getByText('该场景暂无仿真采样。')).toBeVisible()
-  await expect(page.getByTestId('present-count')).toHaveCount(0)
+  await scope.selectOption('window_closure')
+  await expect(workbench.getByRole('alert')).toContainText('缺少客流采样')
+  await expect(workbench.getByTestId('contact-network')).toHaveCount(0)
+  await scope.selectOption('class_release')
+  await expect(workbench.getByTestId('contact-network')).toHaveCount(3)
+  const modes = workbench.getByLabel('分析对象')
+  await modes.selectOption('paper')
+  await expect(workbench.getByRole('img', { name: '彩色条形码' })).toBeVisible()
+  await modes.selectOption('presence')
+  await expect(workbench.getByTestId('contact-network')).toHaveCount(3)
+  await expect(modes).toHaveValue('presence')
 })

@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => ({
         process.cwd(),
         fileURLToPath(new URL('../data/contract.schema.json', import.meta.url)),
         fileURLToPath(new URL('../data/zigzag.schema.json', import.meta.url)),
+        fileURLToPath(new URL('../data/experiments.schema.json', import.meta.url)),
         fileURLToPath(new URL('../tests/data/fixtures/minimal/', import.meta.url)),
       ],
     },

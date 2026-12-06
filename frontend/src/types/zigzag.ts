@@ -57,3 +57,37 @@ export interface ZigzagSnapshots extends ResultIdentity {
       edges: [string, string][] }[]
   }[]
 }
+
+export interface BarSample {
+  timeIndex: number
+  memberIds: string[]
+  gradeCounts: [number, number, number, number]
+  size: number
+}
+
+export interface ColoredPath {
+  barId: string
+  birthStep: number
+  deathStepExclusive: number | null
+  samples: BarSample[]
+}
+
+export interface ZigzagBarcodes extends ResultIdentity {
+  kind: 'barcodes'
+  mathematical: { steps: number; intervals: [number, number | null][] }[]
+  colored: { steps: number; status: 'verified' | 'unavailable'; barCount: number; paths: ColoredPath[] }[]
+}
+
+export interface ZigzagEvent {
+  step: number
+  leftIndex: number
+  rightIndex: number
+  kind: 'merge' | 'split'
+  fromComponentIds: string[]
+  toComponentIds: string[]
+}
+
+export interface ZigzagEvents extends ResultIdentity {
+  kind: 'events'
+  scales: { steps: number; events: ZigzagEvent[] }[]
+}

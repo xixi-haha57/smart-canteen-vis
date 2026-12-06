@@ -26,4 +26,16 @@
 
 结果伴随表由共享的 `data/zigzag.schema.json` 定义。仿真输入保持 1.2.0。所有伴随表携带同一 `analysisId`、`resultVersion`。条带 ID 在分析和尺度内解释。无法验证的成员状态使用 `unavailable`，快照条带 ID 为 null。孤立节点仍存在于快照。结构事件可用原始窗口和并集分量重建，供下一阶段展开交互。
 
-人群演化和多尺度探索通过统一数据服务中的 `loadZigzagCatalog`、`loadZigzagTable` 读取，筛掉与活动仿真版本不同的分析。基础预览加载曲线及网络统计文件。完整条形码无需随页面下载。缺少发布数据时显示待计算或不可用。命令和数值见 [第三阶段报告](STAGE_03_REPORT.md)。
+人群演化和多尺度探索通过统一数据服务中的 `loadZigzagCatalog`、`loadZigzagTable` 读取，筛掉与活动仿真版本不同的分析。工作台按当前场景和节点模式读取 `barcodes`、`events`、`snapshots`、`resolutions`、客流预览、学生及接触表。完整在场模式额外读取 `spatialFrames` 以保留孤立节点。页面在快照提供的闭合边界内重建去重接触边，并在展示前核对网络统计、验证条带的成员集合与年级人数。年级按钮只改变高亮。标有“未发布”的节点口径没有匹配的结果组合。
+
+同一分析可以发布更新的结果版本。第四阶段用较长求解时限重新验证集中下课、模拟食堂 1、接触端点模式。执行以下命令后重新构建前端。
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.zigzag generate --scenario class_release --canteen sim-c1 --mode paper --version 1.0.1 --membership-time-limit 50
+.\.venv\Scripts\python.exe -m scripts.zigzag validate --scenario class_release --canteen sim-c1 --mode paper --version 1.0.1
+.\.venv\Scripts\python.exe -m scripts.zigzag publish --scenario class_release --canteen sim-c1 --mode paper --version 1.0.1
+```
+
+结果版本 1.0.1 将接触端点模式的 r=10 标为 `verified`。r=14 仍保留数学区间和快照，单帧参考 r=0 仅展示网络快照。结果目录保留旧版本，索引指向当前版本。[第三阶段报告](STAGE_03_REPORT.md) · [第四阶段报告](STAGE_04_REPORT.md)
+
+第五阶段的年级与时段结果使用同一伴随 Schema，独立发布到 `experiments/1.0.0/zigzag`。网页根据实验索引提供预计算选项，脱离活动场景版本的作用域不可选。[实验数据与复现](EXPERIMENT_DATA_GUIDE.md)

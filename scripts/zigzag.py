@@ -73,10 +73,14 @@ def main():
     parser.add_argument("--snapshots", help="Comma-separated actual sample indexes")
     parser.add_argument("--max-recommendations", type=int, default=5)
     parser.add_argument("--version", default="1.0.0")
+    parser.add_argument("--membership-time-limit", type=int, default=8,
+                        help="Seconds per exact membership solver call during generation")
     parser.add_argument("--public", type=Path, default=PUBLIC)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--bundle", type=Path, help="Existing result directory for validation or publication")
     args = parser.parse_args()
+    if args.membership_time_limit < 1:
+        parser.error("--membership-time-limit must be positive")
     try:
         source = (args.scenario if args.bundle is None else read_json(args.bundle / "analysis.json")["datasetId"])
         network = load_network(args.public, source)
@@ -101,7 +105,8 @@ def main():
                     stage = Path(temp) / "bundle"
                     stage.mkdir()
                     results = analyze(network, settings, lambda r, n, seconds:
-                                      print(f"r={r}: {n} bars, {seconds:.3f}s", flush=True))
+                                      print(f"r={r}: {n} bars, {seconds:.3f}s", flush=True),
+                                      membership_time_limit=args.membership_time_limit)
                     emit(stage, analysis, results)
                     check(stage, network)
                     stage.rename(bundle)

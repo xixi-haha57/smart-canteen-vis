@@ -93,6 +93,16 @@ npm.cmd run preview
 
 重新构建前端后，在人群演化或多尺度探索页查看结果。[算法说明](docs/ZIGZAG_ALGORITHM.md) · [第三阶段报告](docs/STAGE_03_REPORT.md)
 
+## 第四阶段可视化
+
+人群演化将彩色条形码与三个可独立调整的接触网络联动。多尺度探索在同一时刻对比两种观察跨度。普通模式显示客流、排队和座位统计，专业模式提供时间索引、分辨率、成员验证状态和瓶颈距离曲线。技术探索说明数据来源、算法流程与验证依据。
+
+使用已发布的仿真数据和算法结果启动页面。集中下课、模拟食堂 1 的接触端点结果可按联调指南发布至 1.0.1。构建前确认 `frontend/public/data/scenarios.json` 和 `frontend/public/data/zigzag/index.json` 存在。[算法联调与发布](docs/ALGORITHM_DATA_GUIDE.md) · [第四阶段报告](docs/STAGE_04_REPORT.md)
+
+## 第五阶段实验
+
+人群工作台可切换预计算年级或时段，多尺度页可查看全局与分时段推荐。技术探索展示筛选、节点口径及五组错峰仿真结果。通过 `scripts.stage05` 生成并发布实验后重新构建网页。[生成命令与统计口径](docs/EXPERIMENT_DATA_GUIDE.md) · [第五阶段报告](docs/STAGE_05_REPORT.md)
+
 ## 工作区
 
 | 目录 | 用途 |
