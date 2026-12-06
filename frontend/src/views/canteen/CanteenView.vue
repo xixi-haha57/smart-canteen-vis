@@ -5,6 +5,7 @@ import { Activity, Armchair, ListOrdered, UsersRound } from '@lucide/vue'
 import DataStatus from '../../components/common/DataStatus.vue'
 import DiningDataSource from '../dining/DiningDataSource.vue'
 import { formatSample, formatWait, lastSample, moduleStatus, rowsOf, trafficByTime, useDiningData } from '../dining/data'
+import { canteenName, isSimulatedSource } from '../../utils/canteenDisplay'
 import '../dining/student.css'
 
 const TrafficChart = defineAsyncComponent(() => import('./TrafficChart.vue'))
@@ -15,6 +16,8 @@ const { manifest, result, tables, scenarios, retry } = useDiningData(['canteens'
 const canteens = computed(() => rowsOf(tables.value?.canteens))
 const canteen = computed(() => canteens.value.find(item => item.id === route.query.canteen) ?? canteens.value[0])
 const floor = computed(() => canteen.value?.floors.find(item => item.id === route.query.floor))
+const locationName = computed(() => [canteenName(canteen.value?.id, canteen.value?.label), floor.value?.label]
+  .filter(Boolean).join(' · '))
 const period = computed(() => manifest.value?.periods.find(item => item.id === route.query.period))
 
 function updateQuery(changes: LocationQueryRaw) {
@@ -102,7 +105,7 @@ const queues = computed(() => queuesInScope.value.filter(row => row.timeIndex ==
     <div class="dining-control">
       <label for="canteen">食堂</label>
       <select id="canteen" :value="canteen?.id" @change="updateQuery({ canteen: controlValue($event), floor: undefined, at: undefined })">
-        <option v-for="item in canteens" :key="item.id" :value="item.id">{{ item.label }}</option>
+        <option v-for="item in canteens" :key="item.id" :value="item.id">{{ canteenName(item.id, item.label) }}</option>
       </select>
     </div>
     <div v-if="canteen?.floors.length" class="dining-control">
@@ -139,8 +142,9 @@ const queues = computed(() => queuesInScope.value.filter(row => row.timeIndex ==
     <section class="panel chart-panel" aria-labelledby="traffic-heading">
       <h2 id="traffic-heading"><Activity :size="19" aria-hidden="true" />客流趋势</h2>
       <template v-if="points.length">
-        <p class="card-note">在场人数（人）</p>
-        <TrafficChart :points="points" :selected="selected" :label="label" @select="updateQuery({ at: String($event) })" />
+        <p class="card-note">{{ locationName }} · 在场人数（人）</p>
+        <TrafficChart :points="points" :selected="selected" :label="label" :location-name="locationName"
+          @select="updateQuery({ at: String($event) })" />
       </template>
       <DataStatus v-else-if="manifest" v-bind="moduleStatus(tables?.traffic, '暂无所选范围的客流记录。')" />
     </section>
@@ -148,10 +152,10 @@ const queues = computed(() => queuesInScope.value.filter(row => row.timeIndex ==
     <section class="panel observation" aria-labelledby="crowding-heading">
       <h2 id="crowding-heading"><UsersRound :size="19" aria-hidden="true" />拥挤情况</h2>
       <div v-if="observation !== undefined" class="observation-content" aria-live="polite">
-        <p class="card-note">{{ floor?.label ?? canteen?.label }} · {{ selected === undefined ? '' : label(selected) }}</p>
+        <p class="card-note">{{ locationName }} · {{ selected === undefined ? '' : label(selected) }}</p>
         <p class="observation-number"><strong>{{ observation }}</strong> 人在场</p>
         <template v-if="density !== undefined">
-          <p class="card-note">容量 {{ capacity }} 人 · 在场人数占容量 {{ density }}%</p>
+          <p class="card-note">{{ isSimulatedSource(manifest?.source) ? '仿真容量' : '容量' }} {{ capacity }} 人 · 在场人数占容量 {{ density }}%</p>
           <progress :value="Math.min(density, 100)" max="100" aria-label="在场人数占容量比例" />
         </template>
         <p v-else class="card-note">暂无容量资料</p>
@@ -204,7 +208,7 @@ const queues = computed(() => queuesInScope.value.filter(row => row.timeIndex ==
 .canteen-grid h2 { display: flex; align-items: center; gap: var(--space-1); }
 .canteen-grid h2 svg { color: var(--leaf); flex: none; }
 .data-status { margin-top: var(--space-2); }
-.card-note, .observations small { font-size: .86rem; color: var(--muted); }
+.card-note, .observations small { font-size: var(--text-caption); color: var(--muted); }
 .observation { background: #edf3e9; }
 .observation-content { margin-top: var(--space-2); }
 .observation-number { color: var(--forest); margin-block: .25rem; }

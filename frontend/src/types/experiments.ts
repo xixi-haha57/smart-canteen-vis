@@ -33,6 +33,7 @@ export interface StaggerExperiments {
 
 export type WindowStats = Record<'nodes' | 'edges' | 'isolated' | 'components', { mean: number; max: number; min: number }>
 export interface ExperimentScope {
+  canteenId?: string | null
   label: string
   analysisId: string
   resultVersion: string

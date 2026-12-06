@@ -12,6 +12,7 @@ const props = defineProps<{
   points: TrafficPoint[]
   selected: number | undefined
   label: (index: number) => string
+  locationName: string
 }>()
 const emit = defineEmits<{ select: [index: number] }>()
 const element = ref<HTMLElement>()
@@ -54,7 +55,7 @@ function updateChart() {
     },
     series: [{
       type: 'line',
-      name: '在场人数（人）',
+      name: `${props.locationName}在场人数（人）`,
       data: series,
       connectNulls: false,
       showSymbol: true,
@@ -82,7 +83,7 @@ onMounted(() => {
   updateChart()
 })
 
-watch(() => [props.points, props.selected, props.label], updateChart)
+watch(() => [props.points, props.selected, props.label, props.locationName], updateChart)
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   chart?.dispose()
@@ -94,7 +95,7 @@ onBeforeUnmount(() => {
     ref="element"
     class="traffic-chart"
     role="img"
-    aria-label="在场人数随时间变化的折线图。每个观测值也可通过采样时刻下拉框查看。"
+    :aria-label="`${locationName}在场人数随时间变化的折线图。每个观测值也可通过采样时刻下拉框查看。`"
   />
 </template>
 

@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import DataStatus from '../../components/common/DataStatus.vue'
 import type { Rows } from '../../types/data'
+import { canteenName } from '../../utils/canteenDisplay'
 import DiningDataSource from '../dining/DiningDataSource.vue'
 import { formatClock, formatDate, formatSample, lastSample, moduleStatus, rowsOf, useDiningData } from '../dining/data'
 import '../dining/student.css'
@@ -60,7 +61,7 @@ const recommendations = computed(() => rowsOf(tables.value?.recommendations)
     return {
       row, date,
       time: `${formatClock(start)}–${endDate === date ? '' : endDate + ' '}${formatClock(end)}`,
-      canteen: canteens.value.find(item => item.id === row.canteenId)?.label ?? row.canteenId,
+      canteen: canteenName(row.canteenId, canteens.value.find(item => item.id === row.canteenId)?.label),
       evidence: row.basis.map(item => readEvidence(row, item)),
       query: { ...dataQuery.value, canteen: row.canteenId, floor: basis?.floorId, at: basis && String(basis.timeIndex) },
     }
@@ -84,8 +85,8 @@ const recommendationStatus = computed(() => moduleStatus(tables.value?.recommend
     <div v-if="canteens.length" class="dining-control">
       <label for="recommendation-canteen">食堂</label>
       <select id="recommendation-canteen" :value="canteenId" @change="updateFilter('canteen', $event)">
-        <option value="">全部食堂</option>
-        <option v-for="item in canteens" :key="item.id" :value="item.id">{{ item.label }}</option>
+        <option value="">{{ canteenName(null) }}</option>
+        <option v-for="item in canteens" :key="item.id" :value="item.id">{{ canteenName(item.id, item.label) }}</option>
       </select>
     </div>
     <div v-if="manifest?.periods.length" class="dining-control">
@@ -140,15 +141,15 @@ const recommendationStatus = computed(() => moduleStatus(tables.value?.recommend
 .recommendations > h2 { margin-bottom: var(--space-1); }
 .recommendation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .recommendation { border-top: 4px solid var(--orange); }
-.date { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .85rem; }
+.date { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-size: var(--text-caption); }
 .recommendation h3 { margin: .3rem 0 .15rem; font-size: clamp(1.5rem, 4vw, 2.15rem); line-height: 1.2; }
 .reason { margin-top: var(--space-2); }
 details { margin-top: var(--space-2); border-top: 1px solid var(--line); padding-top: .3rem; }
-summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 650; }
-details ul { margin: 0; padding-inline-start: 1.2rem; font-size: .875rem; }
+summary { min-height: var(--control-height); align-content: center; cursor: pointer; font-size: var(--text-control); font-weight: 650; }
+details ul { margin: 0; padding-inline-start: 1.2rem; font-size: var(--text-caption); }
 details li { margin-bottom: .45rem; }
 details li span { display: block; color: var(--muted); }
-.evidence-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-top: .3rem; text-underline-offset: .2em; }
+.evidence-link { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--control-height); margin-top: .3rem; font-size: var(--text-control); text-underline-offset: .2em; }
 .recommendation-empty .data-status { margin: 0; }
 
 @media (max-width: 700px) {

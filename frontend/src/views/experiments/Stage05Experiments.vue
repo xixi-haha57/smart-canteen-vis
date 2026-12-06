@@ -6,6 +6,7 @@ import DataStatus from '../../components/common/DataStatus.vue'
 import ExperimentBars from '../../components/visualization/ExperimentBars.vue'
 import ExperimentCurve from '../../components/visualization/ExperimentCurve.vue'
 import PeriodComparison from '../../components/visualization/PeriodComparison.vue'
+import { canteenName, simulationDataNotice } from '../../utils/canteenDisplay'
 
 const network = shallowRef<LoadResult<NetworkExperiments>>()
 const stagger = shallowRef<LoadResult<StaggerExperiments>>()
@@ -85,12 +86,12 @@ const measuredStats = (row: { mean: number; sd: number | null }) =>
   <section id="experiments" class="findings" aria-labelledby="experiments-title">
     <div class="findings-heading">
       <h2 id="experiments-title">创新与对照实验</h2>
-      <p>校园场景仿真。观察相同条件下，输入人群、观察窗口和到达安排如何改变结果。</p>
+      <p>{{ simulationDataNotice }} 观察相同条件下，输入人群、观察窗口和到达安排如何改变结果。</p>
     </div>
     <div class="findings-grid">
       <article v-if="networks" class="panel" aria-labelledby="filter-heading">
         <h3 id="filter-heading">预筛选如何改变计算规模</h3>
-        <p>以集中下课、模拟食堂 1 为例，先筛选接触端点，再重新扫描 {{ networks.candidates.length }} 个候选尺度。</p>
+        <p>以集中下课、{{ canteenName(networks.grades[0]?.canteenId) }}为例，先筛选接触端点，再重新扫描 {{ networks.candidates.length }} 个候选尺度。</p>
         <label>查看指标<select v-model="scopeMetric">
           <option v-for="(label, key) in dimensions" :key="key" :value="key">{{ label[0] }}</option>
         </select></label>

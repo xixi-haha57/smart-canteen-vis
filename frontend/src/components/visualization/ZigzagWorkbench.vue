@@ -12,6 +12,7 @@ import { useAnalysisStore } from '../../stores/analysis'
 import type { Grade } from '../../types/data'
 import type { ZigzagAnalysis, ZigzagEvent } from '../../types/zigzag'
 import { scopeLabels } from '../../types/experiments'
+import { canteenName, isSimulatedSource, simulationDataNotice } from '../../utils/canteenDisplay'
 import { campusClock, eventFlows, fitRange, gradeColors, gradeLabels, grades, indexedSamples, markerColors,
   type GraphNode, type TimeRange } from '../../utils/zigzagWorkbench'
 
@@ -41,7 +42,6 @@ const showFlows = ref(false)
 const mode = ref<'grade' | 'component'>('component')
 const selectedGrades = ref<Grade[]>([])
 const selection = shallowRef<{ scale: number; bar?: string; memberIds: Set<string>; node?: string; slot?: number }>()
-const canteenName = (id: string | null) => id === 'sim-c1' ? '模拟食堂 1' : id === 'sim-c2' ? '模拟食堂 2' : id ?? '全部食堂'
 
 async function catalog(signal: AbortSignal) {
   const [scenarioResult, zigzagResult, experiment] = await Promise.all([
@@ -446,6 +446,7 @@ const input = (event: Event) => (event.target as HTMLInputElement).value
           <p>年级高亮只改变显示。数据预筛选会载入针对所选范围重新计算的结果。观察尺度表示用多长的时间窗口看接触关系，与何时去食堂是两个问题。</p>
         </div>
       </details>
+      <p v-if="isSimulatedSource(result?.source)" class="workbench-source-notice">{{ simulationDataNotice }}</p>
       </div>
     </header>
 

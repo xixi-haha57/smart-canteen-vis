@@ -15,6 +15,12 @@ test('renders surveyed percentages and conditional denominators', async ({ page 
   }
   await survey.getByRole('button', { name: '食堂与时段' }).click()
   await expect(survey.getByRole('heading', { name: '四处食堂楼层对照' })).toBeVisible()
+  const floors = survey.locator('.location-chart')
+  for (const name of ['聚雅一楼', '聚雅二楼', '荟贤一楼', '荟贤二楼']) {
+    await expect(floors.getByText(name, { exact: true })).toBeVisible()
+  }
+  await expect(page.getByText(/以集中下课、聚雅为例/)).toBeVisible()
+  await expect(page.getByText(/当前就餐数据为场景仿真数据，非食堂实时监测数据/)).toBeVisible()
   await expect(survey.getByRole('heading', { name: '午餐选择时段' })).toBeVisible()
   await expect(survey.getByRole('heading', { name: '晚餐选择时段' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
@@ -29,7 +35,9 @@ test('opens the separately labeled synthetic scenario at verified scales', async
     await page.goto(`#/${route}`)
     const workbench = page.locator('.workbench')
     await workbench.getByRole('combobox', { name: '场景', exact: true }).selectOption('survey_informed_lunch')
+    await expect(workbench.getByRole('combobox', { name: '食堂', exact: true }).locator('option')).toHaveText(['聚雅'])
     await expect(workbench.getByText(/问卷引导仿真 · 合成学生与设施/)).toBeVisible()
+    await expect(workbench.getByText('当前就餐数据为场景仿真数据，非食堂实时监测数据。', { exact: true })).toBeVisible()
     await expect(workbench.getByRole('img', { name: '彩色条形码' })).toHaveCount(networkCount === 3 ? 1 : 2)
     await expect(workbench.getByTestId('contact-network')).toHaveCount(networkCount)
     expect(await workbench.getByTestId('contact-network').evaluateAll(nodes =>

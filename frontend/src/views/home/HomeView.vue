@@ -4,6 +4,7 @@ import { ArrowRight, Clock, Utensils } from '@lucide/vue'
 import DataStatus from '../../components/common/DataStatus.vue'
 import DiningDataSource from '../dining/DiningDataSource.vue'
 import { formatSample, lastSample, moduleStatus, rowsOf, trafficByTime, useDiningData } from '../dining/data'
+import { canteenName } from '../../utils/canteenDisplay'
 import '../dining/student.css'
 
 const { manifest, result, tables, dataQuery, scenarios, retry } = useDiningData(['canteens', 'traffic'])
@@ -16,14 +17,17 @@ const summaries = computed(() => {
     const point = dataset.simulation && points.length
       ? points.reduce((peak, item) => item.presentCount > peak.presentCount ? item : peak)
       : points.at(-1)
-    return { canteen, point, time: point && formatSample(dataset, point.timeIndex) }
+    return { canteen, name: canteenName(canteen.id, canteen.label), point, time: point && formatSample(dataset, point.timeIndex) }
   })
 })
 </script>
 
 <template>
   <header class="home-hero">
-    <h1>智慧首页</h1>
+    <div>
+      <h1>智慧首页</h1>
+      <p>查看食堂客流、排队和座位情况，选择合适的就餐时段。</p>
+    </div>
     <div class="home-hero-mark" aria-hidden="true"><Utensils :size="58" :stroke-width="1.3" /></div>
   </header>
 
@@ -45,7 +49,7 @@ const summaries = computed(() => {
     <DiningDataSource :result="result" :scenarios="scenarios" @retry="retry" />
     <div v-if="summaries.length" class="summary-grid">
       <article v-for="item in summaries" :key="item.canteen.id" class="panel summary-card">
-        <h3>{{ item.canteen.label }}</h3>
+        <h3>{{ item.name }}</h3>
         <template v-if="item.point">
           <p class="summary-number"><strong>{{ item.point.presentCount }}</strong> 人在场</p>
           <p class="summary-time">{{ item.time }} {{ manifest?.simulation ? '仿真峰值' : '观测' }}</p>
@@ -55,7 +59,7 @@ const summaries = computed(() => {
           class="summary-link"
           :to="{ path: '/canteen', query: { ...dataQuery, canteen: item.canteen.id, at: item.point && String(item.point.timeIndex) } }"
         >
-          查看详情 <span class="sr-only">（{{ item.canteen.label }}）</span><ArrowRight :size="17" aria-hidden="true" />
+          查看详情 <span class="sr-only">（{{ item.name }}）</span><ArrowRight :size="17" aria-hidden="true" />
         </RouterLink>
       </article>
     </div>
@@ -68,18 +72,20 @@ const summaries = computed(() => {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-2);
-  margin-block: var(--space-2);
-  padding: clamp(1.4rem, 5vw, 3rem);
+  gap: var(--space-3);
+  margin-block: .625rem var(--space-2);
+  padding: clamp(1.25rem, 2.5vw, 2.5rem);
   color: var(--surface);
   background: linear-gradient(125deg, var(--forest), #285742);
   border-radius: var(--radius);
 }
 
+.home-hero p { margin-top: var(--space-1); color: #e3eee4; font-size: var(--text-subtitle); }
+
 .home-hero-mark {
   display: grid;
   place-items: center;
-  width: 7.5rem;
+  width: 6rem;
   aspect-ratio: 1;
   color: #f3d6b2;
   border-radius: 50%;
@@ -93,16 +99,22 @@ const summaries = computed(() => {
 .student-link:hover h2 { text-decoration: underline; text-underline-offset: .2em; }
 .link-icon { box-sizing: content-box; padding: .55rem; border-radius: 10px; background: var(--selected); }
 .warm-icon { background: var(--orange); }
-.summary-time { margin-top: .25rem; font-size: .9rem; }
+.summary-time { margin-top: .25rem; font-size: var(--text-caption); }
 
 .home-summary { margin-top: var(--space-3); }
 .home-summary > h2 { margin-bottom: var(--space-1); }
 .summary-grid, .summary-status { margin-top: var(--space-2); }
-.summary-card h3 { font-size: 1.08rem; margin: 0; }
+.summary-card h3 { font-size: var(--text-section); margin: 0; }
 .summary-card .summary-number { margin-top: .25rem; color: var(--forest); }
-.summary-number strong { font-size: 2rem; line-height: 1.2; }
-.summary-link { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; text-underline-offset: .2em; }
+.summary-number strong { font-size: clamp(2rem, 3vw, 2.6rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.summary-link { display: inline-flex; align-items: center; gap: .45rem; min-height: var(--control-height); font-size: var(--text-control); text-underline-offset: .2em; }
 .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+
+@media (min-width: 1000px) {
+  .summary-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); }
+  .summary-card > :not(.summary-link) { grid-column: 1; }
+  .summary-link { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+}
 
 @media (max-width: 700px) {
   .student-links, .summary-grid, .home-hero { grid-template-columns: minmax(0, 1fr); }

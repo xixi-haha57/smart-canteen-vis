@@ -5,6 +5,7 @@ import DataStatus from '../common/DataStatus.vue'
 import { loadExperiments, type LoadResult } from '../../services/data'
 import { scopeLabels, type NetworkExperiments } from '../../types/experiments'
 import { campusClock } from '../../utils/zigzagWorkbench'
+import { canteenName } from '../../utils/canteenDisplay'
 
 const props = defineProps<{ data?: NetworkExperiments; availableIds?: string[] }>()
 const emit = defineEmits<{ open: [analysisId: string] }>()
@@ -26,7 +27,7 @@ const span = (r: number) => data.value ? `${(r * data.value.sampleIntervalSecond
 <template>
   <div class="period-comparison">
     <template v-if="data">
-      <p>集中下课 · 模拟食堂 1 · 接触端点。高峰取包含 {{ clock(data.peakRule.peakIndex) }} 峰值的连续区间，
+      <p>集中下课 · {{ canteenName(data.periods[0]?.canteenId) }} · 接触端点。高峰取包含 {{ clock(data.peakRule.peakIndex) }} 峰值的连续区间，
         在场人数至少为峰值的 {{ data.peakRule.percentage }}%（{{ data.peakRule.threshold }} 人）。阶段窗口在各自边界截断。</p>
       <ExperimentCurve :series="series" :interval="data.sampleIntervalSeconds" />
       <ul class="phase-list">

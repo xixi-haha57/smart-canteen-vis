@@ -5,6 +5,7 @@ import DataStatus from '../../components/common/DataStatus.vue'
 import type { LoadResult } from '../../services/data'
 import type { Manifest, ScenarioRelease } from '../../types/data'
 import { formatDate, formatSample, lastSample, sourceLabels } from './data'
+import { isSimulatedSource, simulationDataNotice } from '../../utils/canteenDisplay'
 
 defineProps<{
   result: LoadResult<Manifest> | { status: 'loading' }
@@ -34,6 +35,7 @@ function selectScene(event: Event) {
         {{ formatSample(result.data, 0) }}–{{ formatSample(result.data, lastSample(result.data)) }}
         <small>校园时间</small>
       </span>
+      <p v-if="isSimulatedSource(result.data.source)" class="source-notice">{{ simulationDataNotice }}</p>
     </div>
     <DataStatus v-else-if="result.status === 'loading'" status="loading" message="正在读取数据…" />
     <DataStatus v-else-if="result.status === 'empty'" status="empty" message="暂无可用数据。" />
@@ -68,6 +70,7 @@ function selectScene(event: Event) {
 }
 
 .source-info { color: var(--muted); font-size: 16px; }
+.source-notice { flex-basis: 100%; }
 .source-scene { display: flex; align-items: center; gap: .5rem; }
 .source-scene select { width: auto; }
 .source-label { color: var(--forest); font-weight: 700; }

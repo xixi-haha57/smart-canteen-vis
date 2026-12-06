@@ -23,8 +23,13 @@ test('switches the four published scenes, updates linked metrics and loads only 
   }
   expect(heavy.every(url => url.includes('/class_release/'))).toBeTruthy()
   const canteens = workbench.getByRole('combobox', { name: '食堂', exact: true })
-  await expect(canteens.locator('option')).toHaveCount(3)
+  await expect(canteens.locator('option')).toHaveText(['全部食堂', '聚雅', '荟贤'])
+  await expect(canteens.locator('option:checked')).toHaveText('聚雅')
+  await canteens.selectOption('')
+  await expect(canteens.locator('option:checked')).toHaveText('全部食堂')
+  await expect(workbench.getByTestId('contact-network')).toHaveCount(3)
   await canteens.selectOption('sim-c2')
+  await expect(canteens.locator('option:checked')).toHaveText('荟贤')
   await expect(workbench.getByTestId('contact-network')).toHaveCount(3)
   await expect(workbench.getByLabel('分析对象').locator('option[value="paper"]')).toBeDisabled()
   for (const name of ['normal_lunch', 'window_closure', 'staggered_lunch']) {

@@ -13,6 +13,7 @@
 .scope-controls { min-height: 60px; padding-block: 8px; }
 .selection-controls { min-height: 49px; padding-block: 7px; border-top: 1px solid var(--work-line); }
 .workbench-disclosures { display: flex; flex-wrap: wrap; column-gap: 22px; border-top: 1px solid var(--work-line); }
+.workbench-source-notice { align-self: center; margin-inline-start: auto; padding-block: 4px; font-size: 14px; }
 .scope-filter { font-size: 17px; }
 .scope-filter[open] { flex-basis: 100%; }
 .scope-filter summary, .period-disclosure summary { cursor: pointer; font-weight: 650; padding-block: 6px; }
