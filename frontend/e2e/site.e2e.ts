@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import fixture from '../../tests/data/fixtures/minimal/manifest.json' with { type: 'json' }
 
 test('loads all routes and the fixture under the repository base', async ({ page }) => {
+  await page.route('**/smart-canteen-vis/data/manifest.json', route => route.fulfill({ status: 404 }))
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {

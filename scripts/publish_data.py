@@ -9,10 +9,13 @@ from algorithm.contract import ROOT, read_dataset, require
 
 
 def write_json(path, data):
-    path.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
+    compact = len(data.get("rows", ())) > 1000
+    text = json.dumps(data, ensure_ascii=False, allow_nan=False,
+                      indent=None if compact else 2, separators=(",", ":") if compact else None)
+    path.write_text(text + "\n", encoding="utf-8")
 
 
-def publish(source, destination):
+def publish(source, destination, *, activate=True):
     manifest, tables = read_dataset(source)
     require(manifest["source"] != "fixture", "Fixtures cannot replace the published dataset")
     release = destination / manifest["datasetId"] / manifest["datasetVersion"]
@@ -30,9 +33,10 @@ def publish(source, destination):
                 raise
             require(read_dataset(release) == (manifest, tables), "A different dataset already uses this version")
 
-        marker = Path(temp) / "manifest.json"
-        write_json(marker, manifest)
-        marker.replace(destination / "manifest.json")
+        if activate:
+            marker = Path(temp) / "manifest.json"
+            write_json(marker, manifest)
+            marker.replace(destination / "manifest.json")
     return release
 
 

@@ -1,7 +1,7 @@
 import Ajv from 'ajv'
 import addFormats from 'ajv-formats'
 import schema from '../../../data/contract.schema.json'
-import type { DataTable, Manifest, TableName } from '../types/data'
+import type { DataTable, Manifest, ScenarioCatalog, ScenarioRelease, TableName } from '../types/data'
 import { validateManifestTime } from '../utils/time'
 import { parseDatasetJson } from './strictJson'
 
@@ -23,7 +23,7 @@ export function dataUrl(path: string, base = import.meta.env.BASE_URL) {
 
 async function load<T>(
   url: string | undefined,
-  kind: 'manifest' | TableName,
+  kind: 'manifest' | 'scenarioCatalog' | TableName,
   signal?: AbortSignal,
 ): Promise<LoadResult<T>> {
   if (!url) return { status: 'empty', reason: 'missing' }
@@ -46,11 +46,20 @@ async function load<T>(
 
 const fixtureUrl = (filename: string) => fixtures[`../../../tests/data/fixtures/minimal/${filename}.json`]
 
-export async function loadManifest(mode: 'published' | 'fixture' = 'published', signal?: AbortSignal) {
+export function loadScenarioCatalog(signal?: AbortSignal) {
+  return load<ScenarioCatalog>(dataUrl('scenarios.json'), 'scenarioCatalog', signal)
+}
+
+export async function loadManifest(mode: 'published' | 'fixture' = 'published', signal?: AbortSignal, release?: ScenarioRelease) {
   const result = await load<Manifest>(
-    mode === 'fixture' ? fixtureUrl('manifest') : dataUrl('manifest.json'), 'manifest', signal,
+    mode === 'fixture' ? fixtureUrl('manifest') :
+      dataUrl(release ? `${encodeURIComponent(release.datasetId)}/${encodeURIComponent(release.datasetVersion)}/manifest.json` : 'manifest.json'),
+    'manifest', signal,
   )
   if (result.status !== 'ready') return result
+  if (release && (result.data.datasetId !== release.datasetId || result.data.datasetVersion !== release.datasetVersion)) {
+    return { status: 'error', message: '场景清单与发布版本不一致' } as const
+  }
   if ((result.data.source === 'fixture') !== (mode === 'fixture')
     || (result.data.generationStatus === 'fixture') !== (mode === 'fixture')) {
     return { status: 'error', message: '数据来源标识与读取入口不一致' } as const

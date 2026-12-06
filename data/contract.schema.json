@@ -131,7 +131,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -220,10 +221,50 @@
               "barcodes",
               "snapshots",
               "recommendations",
-              "diningEvents"
+              "diningEvents",
+              "layouts",
+              "spatialFrames",
+              "preview"
             ]
           },
           "uniqueItems": true
+        },
+        "simulation": {
+          "type": "object",
+          "properties": {
+            "configVersion": {
+              "$ref": "#/definitions/version"
+            },
+            "generatorVersion": {
+              "$ref": "#/definitions/version"
+            },
+            "studentCount": {
+              "$ref": "#/definitions/count"
+            },
+            "configHash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "parameters": {
+              "type": "object"
+            },
+            "algorithmStatus": {
+              "const": "pending"
+            },
+            "recommendationStatus": {
+              "const": "pending"
+            }
+          },
+          "required": [
+            "configVersion",
+            "generatorVersion",
+            "studentCount",
+            "configHash",
+            "parameters",
+            "algorithmStatus",
+            "recommendationStatus"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -255,7 +296,7 @@
             "properties": {
               "availableTables": {
                 "not": {
-                    "type": "array",
+                  "type": "array",
                   "contains": {
                     "const": "diningEvents"
                   }
@@ -298,11 +339,62 @@
               },
               "availableTables": {
                 "not": {
-                    "type": "array",
+                  "type": "array",
                   "contains": {
                     "const": "diningEvents"
                   }
                 }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schemaVersion": {
+                "not": {
+                  "const": "1.2.0"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "simulation": false,
+              "availableTables": {
+                "type": "array",
+                "not": {
+                  "type": "array",
+                  "contains": {
+                    "enum": [
+                      "layouts",
+                      "spatialFrames",
+                      "preview"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "simulation"
+            ],
+            "properties": {
+              "simulation": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "const": "synthetic"
+              },
+              "seed": {
+                "$ref": "#/definitions/count"
               }
             }
           }
@@ -315,7 +407,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -443,7 +536,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -473,6 +567,35 @@
                   "year3",
                   "year4"
                 ]
+              },
+              "canteenId": {
+                "$ref": "#/definitions/id"
+              },
+              "arrivalSecond": {
+                "$ref": "#/definitions/count"
+              },
+              "windowPreference": {
+                "$ref": "#/definitions/id"
+              },
+              "areaPreference": {
+                "$ref": "#/definitions/id"
+              },
+              "diningSeconds": {
+                "$ref": "#/definitions/positiveInteger"
+              },
+              "walkingMetresPerSecond": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "staggerSeconds": {
+                "type": "integer"
+              },
+              "finalStatus": {
+                "enum": [
+                  "departed",
+                  "unfinished",
+                  "not-arrived"
+                ]
               }
             },
             "required": [
@@ -491,7 +614,40 @@
         "origin",
         "rows"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "schemaVersion": {
+                "not": {
+                  "const": "1.2.0"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "canteenId": false,
+                    "arrivalSecond": false,
+                    "windowPreference": false,
+                    "areaPreference": false,
+                    "diningSeconds": false,
+                    "walkingMetresPerSecond": false,
+                    "staggerSeconds": false,
+                    "finalStatus": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "contacts": {
       "type": "object",
@@ -499,7 +655,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -562,7 +719,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -669,7 +827,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -717,6 +876,21 @@
                     "type": "null"
                   }
                 ]
+              },
+              "open": {
+                "type": "boolean"
+              },
+              "servingCount": {
+                "$ref": "#/definitions/count"
+              },
+              "serviceCompleted": {
+                "$ref": "#/definitions/count"
+              },
+              "waitSamples": {
+                "$ref": "#/definitions/count"
+              },
+              "actualWaitTotalSeconds": {
+                "$ref": "#/definitions/count"
               }
             },
             "required": [
@@ -740,7 +914,37 @@
         "origin",
         "rows"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "schemaVersion": {
+                "not": {
+                  "const": "1.2.0"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "open": false,
+                    "servingCount": false,
+                    "serviceCompleted": false,
+                    "waitSamples": false,
+                    "actualWaitTotalSeconds": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "traffic": {
       "type": "object",
@@ -748,7 +952,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -848,7 +1053,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -958,7 +1164,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -1111,7 +1318,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -1189,7 +1397,8 @@
         "schemaVersion": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ]
         },
         "datasetId": {
@@ -1294,7 +1503,10 @@
       "type": "object",
       "properties": {
         "schemaVersion": {
-          "const": "1.1.0"
+          "enum": [
+            "1.1.0",
+            "1.2.0"
+          ]
         },
         "datasetId": {
           "$ref": "#/definitions/id"
@@ -1339,7 +1551,8 @@
                   "start-dining",
                   "end-dining",
                   "move-floor",
-                  "exit"
+                  "exit",
+                  "cancel-queue"
                 ]
               },
               "windowId": {
@@ -1373,6 +1586,19 @@
                   "dining",
                   "finished"
                 ]
+              },
+              "atSecond": {
+                "$ref": "#/definitions/count"
+              },
+              "seatId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -1397,6 +1623,512 @@
         "kind",
         "origin",
         "rows"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "schemaVersion": {
+                "not": {
+                  "const": "1.2.0"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "atSecond": false,
+                    "seatId": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schemaVersion": {
+                "const": "1.1.0"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "event": {
+                      "not": {
+                        "const": "cancel-queue"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "layouts": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": "1.2.0"
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "layouts"
+        },
+        "origin": {
+          "const": "observations"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "canteenId": {
+                "$ref": "#/definitions/id"
+              },
+              "floorId": {
+                "$ref": "#/definitions/id"
+              },
+              "bounds": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "entrance": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "exit": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "mainAisle": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "windows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/definitions/id"
+                    },
+                    "type": {
+                      "$ref": "#/definitions/id"
+                    },
+                    "position": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "queueEntry": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "queuePoints": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    },
+                    "serviceSeconds": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/positiveInteger"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "popularity": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "position",
+                    "queueEntry",
+                    "queuePoints",
+                    "serviceSeconds",
+                    "popularity"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "areas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/definitions/id"
+                    },
+                    "bounds": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    },
+                    "tables": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "$ref": "#/definitions/id"
+                          },
+                          "bounds": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 4,
+                            "maxItems": 4
+                          },
+                          "seats": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "$ref": "#/definitions/id"
+                                },
+                                "position": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number"
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "access": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number"
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "position",
+                                "access"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "bounds",
+                          "seats"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "bounds",
+                    "tables"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "canteenId",
+              "floorId",
+              "bounds",
+              "entrance",
+              "exit",
+              "mainAisle",
+              "windows",
+              "areas"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "spatialFrames": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": "1.2.0"
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "spatialFrames"
+        },
+        "origin": {
+          "const": "observations"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "canteenId": {
+                "$ref": "#/definitions/id"
+              },
+              "floorId": {
+                "$ref": "#/definitions/id"
+              },
+              "timeIndex": {
+                "$ref": "#/definitions/count"
+              },
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": [
+                    {
+                      "$ref": "#/definitions/id"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "enum": [
+                        "present",
+                        "window-selected",
+                        "queuing",
+                        "serving",
+                        "searching",
+                        "waiting-seat",
+                        "dining",
+                        "finished"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "canteenId",
+              "floorId",
+              "timeIndex",
+              "nodes"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "preview": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": "1.2.0"
+        },
+        "datasetId": {
+          "$ref": "#/definitions/id"
+        },
+        "datasetVersion": {
+          "$ref": "#/definitions/version"
+        },
+        "kind": {
+          "const": "preview"
+        },
+        "origin": {
+          "const": "observations"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "canteenId": {
+                "$ref": "#/definitions/id"
+              },
+              "floorId": {
+                "$ref": "#/definitions/id"
+              },
+              "timeIndex": {
+                "$ref": "#/definitions/count"
+              },
+              "grades": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/count"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "entries": {
+                "$ref": "#/definitions/count"
+              },
+              "exits": {
+                "$ref": "#/definitions/count"
+              },
+              "presentCount": {
+                "$ref": "#/definitions/count"
+              },
+              "cumulativeEntries": {
+                "$ref": "#/definitions/count"
+              },
+              "cumulativeExits": {
+                "$ref": "#/definitions/count"
+              },
+              "queueCount": {
+                "$ref": "#/definitions/count"
+              },
+              "diningCount": {
+                "$ref": "#/definitions/count"
+              },
+              "seatCapacity": {
+                "$ref": "#/definitions/count"
+              },
+              "occupiedSeats": {
+                "$ref": "#/definitions/count"
+              },
+              "contactNodes": {
+                "$ref": "#/definitions/count"
+              },
+              "contactEdges": {
+                "$ref": "#/definitions/count"
+              }
+            },
+            "required": [
+              "canteenId",
+              "floorId",
+              "timeIndex",
+              "grades",
+              "entries",
+              "exits",
+              "presentCount",
+              "cumulativeEntries",
+              "cumulativeExits",
+              "queueCount",
+              "diningCount",
+              "seatCapacity",
+              "occupiedSeats",
+              "contactNodes",
+              "contactEdges"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "datasetId",
+        "datasetVersion",
+        "kind",
+        "origin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "scenarioCatalog": {
+      "type": "object",
+      "properties": {
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "datasetId": {
+                "$ref": "#/definitions/id"
+              },
+              "datasetVersion": {
+                "$ref": "#/definitions/version"
+              },
+              "label": {
+                "$ref": "#/definitions/label"
+              }
+            },
+            "required": [
+              "datasetId",
+              "datasetVersion",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "scenarios"
       ],
       "additionalProperties": false
     }

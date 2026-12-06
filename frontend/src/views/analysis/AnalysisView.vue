@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import DataStatus from '../../components/common/DataStatus.vue'
+import SimulationPreview from './SimulationPreview.vue'
 import { loadManifest, loadTable } from '../../services/data'
 import { useAnalysisStore } from '../../stores/analysis'
 import type { Manifest } from '../../types/data'
@@ -63,6 +64,7 @@ watch(mode, async (value, previousMode, onCleanup) => {
     <h1>人群演化</h1>
     <p>查看就餐人群关系如何随时间变化。</p>
   </section>
+  <SimulationPreview v-if="manifest?.simulation" :initial="manifest" />
   <div class="analysis-grid">
     <section class="panel chart-panel" aria-labelledby="chart-heading">
       <h2 id="chart-heading">人群演化图</h2>
@@ -70,7 +72,7 @@ watch(mode, async (value, previousMode, onCleanup) => {
     </section>
     <section class="panel" aria-labelledby="data-heading">
       <h2 id="data-heading">数据来源</h2>
-      <dl v-if="manifest" class="data-meta">
+      <dl v-if="manifest && !manifest.simulation" class="data-meta">
         <dt>来源类型</dt><dd>{{ sourceLabels[manifest.source] }}</dd>
         <dt>数据版本</dt><dd>{{ manifest.datasetVersion }}</dd>
         <dt>采样间隔</dt><dd>{{ manifest.sampleIntervalSeconds }} 秒</dd>

@@ -1,5 +1,11 @@
 # 统一数据契约
 
+## 1.2.0 仿真扩展
+
+现行读取器同时支持 1.0.0、1.1.0 与 1.2.0。1.2.0 保留两代既有接口，并为仿真清单增加可选 `simulation` 元数据。元数据记录完整参数、配置版本及哈希、生成器版本、学生规模、算法与推荐状态。生成发布仍需核对三项版本身份。新增 `layouts`、`spatialFrames` 和 `preview` 表。目录 `scenarios.json` 仅记录场景、活动版本和显示名，场景切换读取不可变版本中的独立清单。
+
+`diningEvents` 在仿真导出中提供 `atSecond` 和 `seatId`，事件 `cancel-queue` 表示因关窗离开原队列，随后可重新排队。仿真学生表包含设施偏好、到达秒、步速、用餐时长、错峰偏移和结束状态。队列的 `open`、`servingCount`、`serviceCompleted`、`waitSamples` 和 `actualWaitTotalSeconds` 区分即时状态、累计完成和实际等待。字段与联调用法见[仿真数据指南](SIMULATION_DATA_GUIDE.md)。
+
 [共享 JSON Schema](../data/contract.schema.json) 定义每个字段的结构、类型、必需性和取值。Vue 使用 [TypeScript 类型](../frontend/src/types/data.ts)和 Ajv 检查响应。离线发布用 [Python 校验器](../algorithm/contract.py)验证整个数据集的跨表约束。
 
 ## 版本、来源与路径

@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from jsonschema import Draft7Validator
 
 from algorithm.observations import validate_dining_events, validate_traffic
+from algorithm.simulation.verify import verify_simulation
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = json.loads((ROOT / "data" / "contract.schema.json").read_text(encoding="utf-8"))
@@ -195,7 +196,7 @@ def validate_dataset(manifest, tables):
 
     # Index observed times by edge and place, so validation need not rebuild snapshot graphs.
     observed = defaultdict(lambda: defaultdict(list))
-    for (canteen, floor, index), edges in contacts_by_sample.items():
+    for (canteen, floor, index), edges in (contacts_by_sample.items() if rows("snapshots") else ()):
         for edge in edges:
             endpoints = tuple(sorted((edge["sourceId"], edge["targetId"])))
             for place in ((canteen, floor), (canteen, None), (None, None)):
@@ -288,3 +289,6 @@ def validate_dataset(manifest, tables):
             index = basis["timeIndex"]
             require((row["canteenId"], basis["floorId"], index) in evidence[basis["table"]], "Missing recommendation evidence")
             require(time_at(manifest, index) <= generated, "Recommendation uses future evidence")
+
+    if "simulation" in manifest:
+        verify_simulation(manifest, tables, end, require)

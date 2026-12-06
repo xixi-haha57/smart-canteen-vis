@@ -1,0 +1,26 @@
+{
+  "configVersion": "1.0.0",
+  "date": "2026-06-15",
+  "start": "11:00:00",
+  "durationSeconds": 10800,
+  "intervalSeconds": 20,
+  "studentCount": 600,
+  "seed": 42,
+  "canteenCount": 2,
+  "windowsPerCanteen": 12,
+  "areasPerCanteen": 4,
+  "seatsPerCanteen": 120,
+  "diningSeconds": [600, 1500],
+  "walkingMetresPerSecond": [0.9, 1.5],
+  "contactMetres": 1.5,
+  "windowTypes": [
+    {"id": "rice", "serviceSeconds": [32, 75], "popularity": 1.3},
+    {"id": "noodle", "serviceSeconds": [45, 105], "popularity": 1.1},
+    {"id": "light", "serviceSeconds": [24, 60], "popularity": 0.85}
+  ],
+  "gradePeaksSeconds": [2400, 3000, 3600, 4200],
+  "normalSpreadSeconds": 1450,
+  "release": {"share": 0.7, "second": 3600, "spreadSeconds": 225},
+  "closure": {"startSecond": 2400, "endSecond": 4200, "canteen": 1, "windows": [1, 2, 3, 4]},
+  "stagger": {"share": 0.6, "offsetsSeconds": [-1200, -600, 600, 1200]}
+}

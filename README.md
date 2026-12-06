@@ -66,6 +66,21 @@ python -m venv .venv
 
 在 Linux 或 macOS 使用 `.venv/bin/python`。将完整、已校验的离线导出放到独立目录后，运行 `python -m scripts.publish_data <导出目录>`，然后重新构建前端。发布数据和工作数据在本地管理。
 
+## 第二阶段仿真
+
+第二阶段可直接生成四套校园场景仿真。以下命令在仓库根目录运行。
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.simulate generate --scenario all
+.\.venv\Scripts\python.exe -m scripts.simulate validate --scenario all
+.\.venv\Scripts\python.exe -m scripts.simulate publish --scenario all
+cd frontend
+npm.cmd run build
+npm.cmd run preview
+```
+
+打开 [模拟食堂人群演化](http://127.0.0.1:4173/smart-canteen-vis/#/analysis)。数据默认生成到 `data/processed/stage02` 并发布到 `frontend/public/data`，这两个生成位置均由 Git 忽略。浏览器回归可从 `frontend` 运行 `$env:CANTEEN_SIMULATION_E2E='1'; npm.cmd run test:e2e`，需要先生成和构建。仿真及联调细节见[设计](docs/SIMULATION_DESIGN.md)、[配置](docs/SCENARIO_CONFIG.md)、[数据指南](docs/SIMULATION_DATA_GUIDE.md)和[阶段报告](docs/STAGE_02_REPORT.md)。
+
 ## 工作区
 
 | 目录 | 用途 |

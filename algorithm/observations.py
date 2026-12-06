@@ -11,7 +11,7 @@ def validate_traffic(traffic, queues, canteens, schema_version, has_events, requ
         if previous is not None:
             expected = previous["presentCount"] + current["entries"] - current["exits"]
             require(current["presentCount"] == expected, "Traffic does not conserve presence")
-        if index == 0 and schema_version == "1.1.0":
+        if index == 0 and schema_version != "1.0.0":
             require(current["entries"] == current["exits"] == 0, "Initial traffic must have zero entries and exits")
         if floor is None:
             floor_rows = [traffic.get((canteen, item["id"], index)) for item in canteens[canteen]["floors"]]
@@ -26,7 +26,7 @@ def validate_traffic(traffic, queues, canteens, schema_version, has_events, requ
     for key, count in queued.items():
         if key in traffic:
             require(count <= traffic[key]["presentCount"], "Queue counts exceed observed presence")
-    if schema_version == "1.1.0" and not has_events:
+    if schema_version != "1.0.0" and not has_events:
         for (canteen, floor, index), count in queued.items():
             if floor is not None and count:
                 require((canteen, floor, index) in traffic or (canteen, None, index) in traffic,
@@ -47,6 +47,7 @@ TRANSITIONS = {
     "choose-window": ({"present", "window-selected"}, "window-selected"),
     "start-queue": ({"window-selected"}, "queuing"),
     "start-service": ({"window-selected", "queuing"}, "serving"),
+    "cancel-queue": ({"queuing"}, "present"),
     "seek-seat": ({"serving"}, "searching"),
     "start-dining": ({"searching"}, "dining"),
     "end-dining": ({"dining"}, "finished"),

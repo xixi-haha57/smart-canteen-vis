@@ -5,13 +5,13 @@ const channel = process.env.CANTEEN_BROWSER_CHANNEL
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: '**/*.e2e.ts',
+  testMatch: process.env.CANTEEN_SIMULATION_E2E ? '**/*.e2e.ts' : '**/site.e2e.ts',
   use: { baseURL, channel },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: {
+  webServer: process.env.CANTEEN_EXTERNAL_PREVIEW ? undefined : {
     command: 'node ./node_modules/vite/bin/vite.js preview --host 127.0.0.1 --strictPort --port 4173',
     url: baseURL,
     reuseExistingServer: false,
