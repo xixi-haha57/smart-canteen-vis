@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.1.0",
+  "datasetId": "fixture-student-dining",
+  "datasetVersion": "1.0.0",
+  "source": "fixture",
+  "label": "荟贤与聚雅 · 接口测试样例",
+  "seed": null,
+  "timeZone": "Asia/Shanghai",
+  "sampleIntervalSeconds": 600,
+  "startTime": "2026-01-01T11:20:00+08:00",
+  "endTime": "2026-01-01T12:10:00+08:00",
+  "generationStatus": "fixture",
+  "periods": [
+    {
+      "id": "before-peak",
+      "label": "高峰前",
+      "startIndex": 0,
+      "endIndex": 1
+    },
+    {
+      "id": "peak",
+      "label": "午餐高峰",
+      "startIndex": 2,
+      "endIndex": 3
+    },
+    {
+      "id": "after-peak",
+      "label": "高峰后",
+      "startIndex": 4,
+      "endIndex": 5
+    }
+  ],
+  "availableTables": [
+    "canteens",
+    "traffic",
+    "occupancy",
+    "queues",
+    "recommendations"
+  ]
+}

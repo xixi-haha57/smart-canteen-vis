@@ -20,6 +20,10 @@ ajv.addSchema(surveySchema, 'survey')
 const fixtures = import.meta.glob<string>('../../../tests/data/fixtures/minimal/*.json', {
   eager: true, query: '?url&no-inline', import: 'default',
 })
+const studentFixtures = import.meta.glob<string>('./fixtures/student-dining/*.json', {
+  eager: true, query: '?url&no-inline', import: 'default',
+})
+const studentFixtureId = 'fixture-student-dining'
 
 export type LoadResult<T> =
   | { status: 'ready'; data: T }
@@ -70,7 +74,11 @@ export async function loadCampusSurvey(signal?: AbortSignal): Promise<LoadResult
   return result
 }
 
-const fixtureUrl = (filename: string) => fixtures[`../../../tests/data/fixtures/minimal/${filename}.json`]
+function fixtureUrl(filename: string, datasetId?: string) {
+  return datasetId === studentFixtureId
+    ? studentFixtures[`./fixtures/student-dining/${filename}.json`]
+    : fixtures[`../../../tests/data/fixtures/minimal/${filename}.json`]
+}
 
 export function loadScenarioCatalog(signal?: AbortSignal) {
   return load<ScenarioCatalog>(dataUrl('scenarios.json'), 'scenarioCatalog', signal)
@@ -112,9 +120,10 @@ export async function loadExperiments<K extends keyof Experiments>(kind: K, sign
   return result
 }
 
-export async function loadManifest(mode: 'published' | 'fixture' = 'published', signal?: AbortSignal, release?: ScenarioRelease) {
+export async function loadManifest(mode: 'published' | 'fixture' | 'student-fixture' = 'published', signal?: AbortSignal, release?: ScenarioRelease) {
+  const isFixture = mode !== 'published'
   const result = await load<Manifest>(
-    mode === 'fixture' ? fixtureUrl('manifest') :
+    isFixture ? fixtureUrl('manifest', mode === 'student-fixture' ? studentFixtureId : undefined) :
       dataUrl(release ? `${encodeURIComponent(release.datasetId)}/${encodeURIComponent(release.datasetVersion)}/manifest.json` : 'manifest.json'),
     'manifest', signal,
   )
@@ -122,8 +131,7 @@ export async function loadManifest(mode: 'published' | 'fixture' = 'published', 
   if (release && (result.data.datasetId !== release.datasetId || result.data.datasetVersion !== release.datasetVersion)) {
     return { status: 'error', message: '场景清单与发布版本不一致' } as const
   }
-  if ((result.data.source === 'fixture') !== (mode === 'fixture')
-    || (result.data.generationStatus === 'fixture') !== (mode === 'fixture')) {
+  if ((result.data.source === 'fixture') !== isFixture || (result.data.generationStatus === 'fixture') !== isFixture) {
     return { status: 'error', message: '数据来源标识与读取入口不一致' } as const
   }
   try {
@@ -138,7 +146,7 @@ export async function loadTable<K extends TableName>(
   manifest: Manifest, kind: K, signal?: AbortSignal,
 ): Promise<LoadResult<DataTable<K>>> {
   if (!manifest.availableTables.includes(kind)) return { status: 'empty', reason: 'missing' }
-  const url = manifest.source === 'fixture' ? fixtureUrl(kind)
+  const url = manifest.source === 'fixture' ? fixtureUrl(kind, manifest.datasetId)
     : dataUrl(`${manifest.datasetId}/${manifest.datasetVersion}/${kind}.json`)
   const result = await load<DataTable<K>>(url, kind, signal)
   if (result.status === 'empty') return { status: 'error', message: `缺少已登记的数据文件（${kind}）` }

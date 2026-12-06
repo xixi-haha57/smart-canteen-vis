@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.1.0",
+  "datasetId": "fixture-student-dining",
+  "datasetVersion": "1.0.0",
+  "kind": "recommendations",
+  "origin": "computed",
+  "rows": [
+    {
+      "canteenId": "huixian",
+      "periodId": "after-peak",
+      "generatedAt": "2026-01-01T12:00:00+08:00",
+      "targetStartTime": "2026-01-01T12:05:00+08:00",
+      "targetEndTime": "2026-01-01T12:20:00+08:00",
+      "methodVersion": "1.0.0",
+      "basis": [
+        {
+          "table": "traffic",
+          "timeIndex": 4,
+          "floorId": "huixian-1"
+        },
+        {
+          "table": "occupancy",
+          "timeIndex": 4,
+          "floorId": "huixian-1"
+        },
+        {
+          "table": "queues",
+          "timeIndex": 4,
+          "floorId": "huixian-1"
+        }
+      ],
+      "message": "样例中 12:00 的荟贤一楼客流和排队人数已回落，可考虑 12:05 后到达。"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.1.0",
+  "datasetId": "fixture-student-dining",
+  "datasetVersion": "1.0.0",
+  "kind": "canteens",
+  "origin": "observations",
+  "rows": [
+    {
+      "id": "huixian",
+      "label": "荟贤",
+      "capacity": 164,
+      "floors": [
+        {
+          "id": "huixian-1",
+          "label": "一楼",
+          "capacity": 100,
+          "areas": [
+            {
+              "id": "hx-south",
+              "label": "南侧座区",
+              "capacity": 60
+            },
+            {
+              "id": "hx-north",
+              "label": "北侧座区",
+              "capacity": 40
+            }
+          ],
+          "windows": [
+            {
+              "id": "hx-meals",
+              "label": "家常菜窗口",
+              "serviceCapacityPerMinute": 6
+            },
+            {
+              "id": "hx-noodles",
+              "label": "面食窗口",
+              "serviceCapacityPerMinute": 4
+            }
+          ]
+        },
+        {
+          "id": "huixian-2",
+          "label": "二楼",
+          "capacity": 64,
+          "areas": [
+            {
+              "id": "hx-upper",
+              "label": "二楼座区",
+              "capacity": 64
+            }
+          ],
+          "windows": [
+            {
+              "id": "hx-light",
+              "label": "轻食窗口",
+              "serviceCapacityPerMinute": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "juya",
+      "label": "聚雅",
+      "capacity": 74,
+      "floors": [
+        {
+          "id": "juya-1",
+          "label": "一楼",
+          "capacity": 74,
+          "areas": [
+            {
+              "id": "jy-main",
+              "label": "一楼座区",
+              "capacity": 74
+            }
+          ],
+          "windows": [
+            {
+              "id": "jy-meals",
+              "label": "风味餐窗口",
+              "serviceCapacityPerMinute": 5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

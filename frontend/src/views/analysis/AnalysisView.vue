@@ -27,7 +27,7 @@ watch(mode, async (value, previousMode, onCleanup) => {
   if (result.status !== 'ready') {
     store.setDataset(null)
     status.value = result.status
-    message.value = result.status === 'empty' ? '暂无已发布数据集。' : `读取失败 · ${result.message}`
+    message.value = result.status === 'error' ? `读取失败 · ${result.message}` : ''
     return
   }
   if (value === 'published') {
@@ -77,7 +77,7 @@ watch(mode, async (value, previousMode, onCleanup) => {
         <dt>数据版本</dt><dd>{{ manifest.datasetVersion }}</dd>
         <dt>采样间隔</dt><dd>{{ manifest.sampleIntervalSeconds }} 秒</dd>
       </dl>
-      <DataStatus :status="status" :message="message" />
+      <DataStatus v-if="status !== 'empty'" :status="status" :message="message" />
       <RouterLink v-if="mode === 'published'" class="button" :to="{ query: { data: 'fixture' } }">加载接口测试样例</RouterLink>
       <RouterLink v-else class="button" :to="{ query: {} }">返回发布数据</RouterLink>
     </section>
