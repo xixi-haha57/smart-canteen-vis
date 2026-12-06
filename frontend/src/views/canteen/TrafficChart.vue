@@ -30,8 +30,8 @@ function updateChart() {
 
   const options: ComposeOption<LineSeriesOption | GridComponentOption | TooltipComponentOption> = {
     animation: false,
-    grid: { left: 50, right: 26, top: 18, bottom: 30 },
-    tooltip: { trigger: 'axis', confine: true, axisPointer: { label: { formatter: ({ value }) => props.label(Number(value)) } } },
+    grid: { left: 55, right: 32, top: 20, bottom: 38 },
+    tooltip: { trigger: 'axis', confine: true, textStyle: { fontSize: 16 }, axisPointer: { label: { formatter: ({ value }) => props.label(Number(value)) } } },
     xAxis: {
       type: 'value',
       min: props.points[0]?.timeIndex,
@@ -42,13 +42,14 @@ function updateChart() {
       axisLabel: {
         hideOverlap: true,
         color: '#506359',
+        fontSize: 16,
         formatter: value => props.points.length === 1 && value !== props.points[0].timeIndex ? '' : props.label(value),
       },
       axisPointer: { label: { formatter: ({ value }) => props.label(Number(value)) } },
     },
     yAxis: {
       type: 'value', min: 0, minInterval: 1, splitNumber: 4,
-      axisLabel: { color: '#506359' },
+      axisLabel: { color: '#506359', fontSize: 16 },
       splitLine: { lineStyle: { color: '#e4ece4' } },
     },
     series: [{

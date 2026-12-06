@@ -6,13 +6,16 @@ import DiningDataSource from '../dining/DiningDataSource.vue'
 import { formatSample, lastSample, moduleStatus, rowsOf, trafficByTime, useDiningData } from '../dining/data'
 import '../dining/student.css'
 
-const { manifest, result, tables, dataQuery, retry } = useDiningData(['canteens', 'traffic'])
+const { manifest, result, tables, dataQuery, scenarios, retry } = useDiningData(['canteens', 'traffic'])
 const summaries = computed(() => {
   const dataset = manifest.value
   if (!dataset || !tables.value) return []
   const traffic = rowsOf(tables.value.traffic)
   return rowsOf(tables.value.canteens).map(canteen => {
-    const point = trafficByTime(traffic, canteen).filter(item => item.timeIndex <= lastSample(dataset)).at(-1)
+    const points = trafficByTime(traffic, canteen).filter(item => item.timeIndex <= lastSample(dataset))
+    const point = dataset.simulation && points.length
+      ? points.reduce((peak, item) => item.presentCount > peak.presentCount ? item : peak)
+      : points.at(-1)
     return { canteen, point, time: point && formatSample(dataset, point.timeIndex) }
   })
 })
@@ -39,13 +42,13 @@ const summaries = computed(() => {
 
   <section class="home-summary" aria-labelledby="summary-heading">
     <h2 id="summary-heading">食堂概况</h2>
-    <DiningDataSource :result="result" @retry="retry" />
+    <DiningDataSource :result="result" :scenarios="scenarios" @retry="retry" />
     <div v-if="summaries.length" class="summary-grid">
       <article v-for="item in summaries" :key="item.canteen.id" class="panel summary-card">
         <h3>{{ item.canteen.label }}</h3>
         <template v-if="item.point">
           <p class="summary-number"><strong>{{ item.point.presentCount }}</strong> 人在场</p>
-          <p class="summary-time">{{ item.time }} 观测</p>
+          <p class="summary-time">{{ item.time }} {{ manifest?.simulation ? '仿真峰值' : '观测' }}</p>
         </template>
         <DataStatus v-else v-bind="moduleStatus(tables?.traffic, '暂无食堂级客流记录。')" />
         <RouterLink

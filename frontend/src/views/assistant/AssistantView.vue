@@ -10,7 +10,7 @@ import '../dining/student.css'
 
 const route = useRoute()
 const router = useRouter()
-const { manifest, result, tables, dataQuery, retry } = useDiningData([
+const { manifest, result, tables, dataQuery, scenarios, retry } = useDiningData([
   'canteens', 'recommendations', 'traffic', 'occupancy', 'queues',
 ])
 const canteens = computed(() => rowsOf(tables.value?.canteens))
@@ -77,7 +77,8 @@ const recommendationStatus = computed(() => moduleStatus(tables.value?.recommend
     <h1>错峰就餐</h1>
   </header>
 
-  <DiningDataSource :result="result" @retry="retry" />
+  <DiningDataSource :result="result" :scenarios="scenarios" @retry="retry" />
+  <RouterLink v-if="manifest?.source === 'fixture'" class="dining-secondary" :to="{ query: {} }">返回活动数据</RouterLink>
 
   <div v-if="canteens.length || manifest?.periods.length" class="dining-toolbar" aria-label="推荐筛选">
     <div v-if="canteens.length" class="dining-control">
@@ -126,6 +127,9 @@ const recommendationStatus = computed(() => moduleStatus(tables.value?.recommend
       />
       <RouterLink class="button" :to="{ path: '/canteen', query: { ...dataQuery, canteen: canteenId || undefined } }">
         查看食堂客流
+      </RouterLink>
+      <RouterLink v-if="manifest && manifest.source !== 'fixture'" class="dining-secondary" :to="{ query: { data: 'fixture' } }">
+        查看推荐功能演示
       </RouterLink>
     </div>
   </section>

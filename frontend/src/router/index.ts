@@ -1,6 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import HomeView from '../views/home/HomeView.vue'
-import CanteenView from '../views/canteen/CanteenView.vue'
 import AssistantView from '../views/assistant/AssistantView.vue'
 import AnalysisView from '../views/analysis/AnalysisView.vue'
 import ComparisonView from '../views/comparison/ComparisonView.vue'
@@ -23,7 +22,7 @@ export default createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: HomeView },
-    { path: '/canteen', name: 'canteen', component: CanteenView },
+    { path: '/canteen', name: 'canteen', component: () => import('../views/canteen/CanteenView.vue') },
     { path: '/assistant', name: 'assistant', component: AssistantView },
     { path: '/analysis', name: 'analysis', component: AnalysisView },
     { path: '/analysis/comparison', name: 'comparison', component: ComparisonView },

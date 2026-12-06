@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { loadManifest, loadTable, type LoadResult } from '../../services/data'
-import type { DataSource, DataTable, Manifest, Rows, TableName } from '../../types/data'
+import { loadManifest, loadScenarioCatalog, loadTable, type LoadResult } from '../../services/data'
+import type { DataSource, DataTable, Manifest, Rows, ScenarioRelease, TableName } from '../../types/data'
 import { durationInMinutes, timeAt } from '../../utils/time'
 
 type Tables<K extends TableName> = { [P in K]: LoadResult<DataTable<P>> }
@@ -12,25 +12,34 @@ export type TrafficPoint = { timeIndex: number; presentCount: number }
 export const sourceLabels: Record<DataSource, string> = {
   fixture: '提案演示数据',
   synthetic: '校园场景仿真数据',
+  'survey-informed-synthetic': '问卷引导仿真',
   'anonymous-statistics': '真实匿名统计',
 }
 
 export function useDiningData<K extends TableName>(kinds: readonly K[]) {
   const route = useRoute()
   const requestedSample = computed(() => route.query.data === 'fixture')
-  const dataQuery = computed(() => requestedSample.value ? { data: 'fixture' } : {})
+  const sceneId = computed(() => typeof route.query.scene === 'string' ? route.query.scene : '')
+  const dataQuery = computed(() => requestedSample.value ? { data: 'fixture' } : sceneId.value ? { scene: sceneId.value } : {})
+  const scenarios = shallowRef<ScenarioRelease[]>([])
   const result = shallowRef<ManifestResult>({ status: 'loading' })
   const tables = shallowRef<Tables<K>>()
   const attempt = ref(0)
 
-  watch([requestedSample, attempt], async ([useSample], _, onCleanup) => {
+  watch([requestedSample, sceneId, attempt], async ([useSample, scene], _, onCleanup) => {
     const controller = new AbortController()
     const { signal } = controller
     onCleanup(() => controller.abort())
     result.value = { status: 'loading' }
     tables.value = undefined
 
-    const published = useSample ? undefined : await loadManifest('published', signal)
+    const catalog = !useSample ? await loadScenarioCatalog(signal) : undefined
+    if (signal.aborted) return
+    scenarios.value = catalog?.status === 'ready' ? catalog.data.scenarios : []
+    const release = scenarios.value.find(row => row.datasetId === scene)
+    const published = useSample ? undefined : scene && !release
+      ? { status: 'error' as const, message: catalog?.status === 'error' ? catalog.message : '所选场景未发布' }
+      : await loadManifest('published', signal, release)
     if (signal.aborted) return
     const response = !published || published.status === 'empty'
       ? await loadManifest('student-fixture', signal)
@@ -44,7 +53,7 @@ export function useDiningData<K extends TableName>(kinds: readonly K[]) {
   }, { immediate: true })
 
   const manifest = computed(() => result.value.status === 'ready' ? result.value.data : undefined)
-  return { manifest, result, tables, dataQuery, retry: () => { attempt.value += 1 } }
+  return { manifest, result, tables, dataQuery, scenarios, retry: () => { attempt.value += 1 } }
 }
 
 export function rowsOf<K extends TableName>(result: LoadResult<DataTable<K>> | undefined): Rows[K][] {

@@ -1,15 +1,22 @@
 <script setup lang="ts">
 import { Database, FlaskConical } from '@lucide/vue'
+import { useRouter } from 'vue-router'
 import DataStatus from '../../components/common/DataStatus.vue'
 import type { LoadResult } from '../../services/data'
-import type { Manifest } from '../../types/data'
+import type { Manifest, ScenarioRelease } from '../../types/data'
 import { formatDate, formatSample, lastSample, sourceLabels } from './data'
 
 defineProps<{
   result: LoadResult<Manifest> | { status: 'loading' }
+  scenarios: ScenarioRelease[]
 }>()
 
 defineEmits<{ retry: [] }>()
+const router = useRouter()
+function selectScene(event: Event) {
+  const scene = (event.target as HTMLSelectElement).value
+  void router.replace({ query: scene ? { scene } : {} })
+}
 </script>
 
 <template>
@@ -33,6 +40,12 @@ defineEmits<{ retry: [] }>()
     <DataStatus v-else status="error" :message="`读取数据失败 · ${result.message}`" />
 
     <button v-if="result.status === 'error'" type="button" class="dining-secondary" @click="$emit('retry')">重试</button>
+    <label v-if="scenarios.length" class="dining-control source-scene">仿真场景
+      <select :value="result.status === 'ready' ? result.data.datasetId : ''" @change="selectScene">
+        <option v-if="result.status !== 'ready'" value="">选择场景</option>
+        <option v-for="scene in scenarios" :key="scene.datasetId" :value="scene.datasetId">{{ scene.label }}</option>
+      </select>
+    </label>
   </section>
 </template>
 
@@ -54,7 +67,9 @@ defineEmits<{ retry: [] }>()
   gap: var(--space-1);
 }
 
-.source-info { color: var(--muted); font-size: .875rem; }
+.source-info { color: var(--muted); font-size: 16px; }
+.source-scene { display: flex; align-items: center; gap: .5rem; }
+.source-scene select { width: auto; }
 .source-label { color: var(--forest); font-weight: 700; }
 .sample-label { background: #f8e8d5; padding: .15rem .5rem; border-radius: .5rem; }
 .source-range small { margin-inline-start: .25rem; }

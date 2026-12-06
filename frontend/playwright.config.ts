@@ -8,6 +8,7 @@ export default defineConfig({
   testDir: './e2e',
   testMatch: [
     '**/site.e2e.ts',
+    '**/student-dining.e2e.ts',
     ...(process.env.CANTEEN_SIMULATION_E2E ? ['**/simulation.e2e.ts'] : []),
     ...(process.env.CANTEEN_ZIGZAG_E2E ? ['**/zigzag.e2e.ts'] : []),
     ...(process.env.CANTEEN_STAGE05_E2E ? ['**/experiments.e2e.ts'] : []),

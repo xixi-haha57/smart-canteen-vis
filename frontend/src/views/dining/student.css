@@ -9,7 +9,7 @@
   display: grid;
   gap: .3rem;
   min-width: 0;
-  font-size: .86rem;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -38,7 +38,7 @@
   background: var(--surface);
   color: var(--forest);
   font: inherit;
-  font-size: .86rem;
+  font-size: 16px;
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;

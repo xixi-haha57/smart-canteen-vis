@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import sample from '../src/services/fixtures/student-dining/manifest.json' with { type: 'json' }
 import canteens from '../src/services/fixtures/student-dining/canteens.json' with { type: 'json' }
 import traffic from '../src/services/fixtures/student-dining/traffic.json' with { type: 'json' }
+import type { Rows } from '../src/types/data'
 
 test('shows the same sample observation on the homepage and canteen page', async ({ page }) => {
   await page.route('**/data/manifest.json', route => route.fulfill({ status: 404 }))
@@ -76,4 +77,26 @@ test('keeps published traffic visible when a registered table fails to load', as
   await expect(page.getByRole('region', { name: '拥挤情况' }).getByText('46 人在场')).toBeVisible()
   await expect(page.getByRole('region', { name: '窗口排队' }).getByRole('alert')).toHaveText('HTTP 503')
   await expect(page.getByRole('region', { name: '座位占用' }).getByRole('status')).toHaveText('暂无这个时刻的座位记录。')
+})
+
+test('uses the selected published scene across student pages', async ({ page }) => {
+  test.skip(!process.env.CANTEEN_SIMULATION_E2E, 'Requires the published scenario pack')
+  await page.goto('#/')
+  const selector = page.getByRole('combobox', { name: '仿真场景' })
+  await expect(selector.locator('option')).toHaveCount(5)
+  const observations = page.waitForResponse(response =>
+    response.url().endsWith('/survey_informed_lunch/1.0.1/traffic.json'))
+  await selector.selectOption('survey_informed_lunch')
+  const { rows }: { rows: Rows['traffic'][] } = await (await observations).json()
+  const peak = Math.max(...rows.filter(row => row.canteenId === 'sim-c1' && row.floorId === null).map(row => row.presentCount))
+  await expect(page.getByText('问卷引导仿真', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText(`${peak} 人在场`, { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: /查看详情/ }).click()
+  await expect(page.getByRole('region', { name: '拥挤情况' }).getByText(`${peak} 人在场`)).toBeVisible()
+  await expect(page).toHaveURL(/scene=survey_informed_lunch/)
+  await page.goto('#/assistant?scene=survey_informed_lunch')
+  await expect(page.getByText('暂无错峰建议。')).toBeVisible()
+  await page.getByRole('link', { name: '查看推荐功能演示' }).click()
+  await expect(page.getByText('提案演示数据')).toBeVisible()
+  await expect(page.getByText('查看推荐依据')).toBeVisible()
 })

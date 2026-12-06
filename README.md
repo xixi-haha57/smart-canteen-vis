@@ -109,6 +109,10 @@ npm.cmd run preview
 
 技术探索开头展示 80 份校园问卷的脱敏汇总。人群工作台另提供独立的问卷引导仿真。数据来源、分母、模型假设和复现命令见[问卷数据指南](docs/SURVEY_DATA_GUIDE.md)。
 
+## 双成员集成
+
+学生端首页、食堂探索和错峰就餐已接入同一套活动场景清单，并与三个人群分析页面共用导航。完整复现或部署前，按[成员交付指南](docs/MEMBER_HANDOVER.md)恢复 `Smart_Canteen_Vis_Survey_Data.zip` 内的活动数据，然后从 `frontend` 启动开发或生产构建。推荐功能演示单独标注，当前活动仿真仍未发布正式就餐建议。[集成验收与部署准备](docs/FINAL_INTEGRATION_REPORT.md)
+
 ## 工作区
 
 | 目录 | 用途 |

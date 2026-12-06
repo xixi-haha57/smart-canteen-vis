@@ -11,7 +11,7 @@ const TrafficChart = defineAsyncComponent(() => import('./TrafficChart.vue'))
 
 const route = useRoute()
 const router = useRouter()
-const { manifest, result, tables, retry } = useDiningData(['canteens', 'traffic', 'occupancy', 'queues'])
+const { manifest, result, tables, scenarios, retry } = useDiningData(['canteens', 'traffic', 'occupancy', 'queues'])
 const canteens = computed(() => rowsOf(tables.value?.canteens))
 const canteen = computed(() => canteens.value.find(item => item.id === route.query.canteen) ?? canteens.value[0])
 const floor = computed(() => canteen.value?.floors.find(item => item.id === route.query.floor))
@@ -96,7 +96,7 @@ const queues = computed(() => queuesInScope.value.filter(row => row.timeIndex ==
     <h1>食堂探索</h1>
   </header>
 
-  <DiningDataSource :result="result" @retry="retry" />
+  <DiningDataSource :result="result" :scenarios="scenarios" @retry="retry" />
 
   <div v-if="canteens.length" class="dining-toolbar" aria-label="观测筛选">
     <div class="dining-control">
